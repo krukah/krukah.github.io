@@ -1,11 +1,11 @@
 ---
-title: "Program as Proof"
+title: "Reducible Expressions"
 date: 2026-11-27
 tags: [software]
 plate: lattice
 description: >-
-  Lean proves 2 + 2 = 4 by computing, and computing turns out to be a kind
-  of proving.
+  A WASM playground for lambda-calculus reduction, built to get some
+  algorithmic sympathy for proof assistants.
 ---
 
 As we enter the Golden Age of Provenance, I wanted to develop some algorithmic sympathy for a few proof systems. I happen to find myself emerging from this pipeline of learning OCaml → Haskell → Rust → Lean, so I try to fit everything into a functional-programming-shaped hole.
