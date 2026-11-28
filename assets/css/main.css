@@ -246,8 +246,8 @@ main{position:relative; overflow-x:clip}
 
 .prose{font-family:var(--prose); font-size:17.5px; line-height:1.72;
   max-width:var(--measure); padding:2.5rem 0 0; color:var(--ink)}
+.prose :where(p){margin:0}
 .prose > * + *{margin-top:1.15rem}
-.prose p{margin:0}
 .prose a{color:var(--hot); text-decoration:none;
   border-bottom:1px solid var(--line2)}
 .prose a:hover{border-bottom-color:var(--hot)}
@@ -256,14 +256,14 @@ main{position:relative; overflow-x:clip}
 .prose > :first-child{margin-top:0}
 .prose h2{font-size:17px}
 .prose h3{font-size:15px; color:var(--dim)}
-.prose ul,.prose ol{margin-top:1.15rem; padding-left:1.4rem}
-.prose li + li{margin-top:.4rem}
-.prose li::marker{color:var(--faint)}
+.prose ul:not(.redex *),.prose ol:not(.redex *){margin-top:1.15rem; padding-left:1.4rem}
+.prose li:not(.redex *) + li{margin-top:.4rem}
+.prose li:not(.redex *)::marker{color:var(--faint)}
 .prose blockquote{margin:1.6rem 0; padding:0 0 0 1.1rem;
   border-left:1px solid var(--hot); color:var(--dim); font-style:italic}
 .prose blockquote p + p{margin-top:.8rem}
 .prose hr{border:0; border-top:1px solid var(--line); margin:2.25rem 0}
-.prose code{font-family:var(--mono); font-size:.84em; color:var(--green);
+.prose code:not(.redex *){font-family:var(--mono); font-size:.84em; color:var(--green);
   background:var(--panel); padding:.1em .35em; border:1px solid var(--line)}
 .prose pre{margin:1.6rem 0; padding:1rem 1.1rem; overflow-x:auto;
   background:var(--panel); border:1px solid var(--line);
@@ -371,6 +371,38 @@ main{position:relative; overflow-x:clip}
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .block a{color:var(--hot); text-decoration:none}
 .block a:hover{text-decoration:underline}
+
+/* ── Redex widgets (assets/redex). The widgets color and set type only
+   through --rdx-* tokens, so they print in this palette and flip with the
+   theme. Rule ink, binder hue and highlighter stay three separate channels:
+   pale on the cyanotype, deep on the whiteprint. */
+:root{
+  --rdx-bg:var(--panel); --rdx-sunk:var(--bg2); --rdx-box2:var(--grid);
+  --rdx-ink:var(--ink); --rdx-muted:var(--dim); --rdx-line:var(--line);
+  --rdx-node:var(--line2); --rdx-hover:var(--grid2); --rdx-accent:var(--hot);
+  --rdx-danger:#ffb4a8;
+  --rdx-text-font:var(--mono); --rdx-code-font:var(--mono);
+  --rdx-alpha:#e2d3ff; --rdx-beta:#9fd8ff; --rdx-eta:#9ff0d8; --rdx-delta:#ffb59a;
+  --rdx-zeta:#ffb3d9; --rdx-iota:#c9f5a0; --rdx-proj:#f5cf7a;
+  --rdx-h0:#8cc8ff; --rdx-h1:#f0b0e8; --rdx-h2:#a6e8bf; --rdx-h3:#ffc49a;
+  --rdx-h4:#c3bdff; --rdx-h5:#ff9f98;
+  --rdx-s1:rgba(255,214,102,.28); --rdx-s1-edge:#ffd666;
+  --rdx-s2:rgba(120,200,255,.28); --rdx-s2-edge:#78c8ff;
+  --rdx-s3:rgba(255,140,200,.28); --rdx-s3-edge:#ff8cc8;
+  --rdx-s4:rgba(140,230,140,.28); --rdx-s4-edge:#8ce68c;
+}
+:root[data-theme="light"]{
+  --rdx-danger:#b3261e;
+  --rdx-alpha:#5f47a0; --rdx-beta:#1f5f99; --rdx-eta:#0d7f6c; --rdx-delta:#c4401f;
+  --rdx-zeta:#a8326e; --rdx-iota:#4d7a1f; --rdx-proj:#8a5a08;
+  --rdx-h0:#1f6aa0; --rdx-h1:#8e3b85; --rdx-h2:#2c7a4f; --rdx-h3:#a8571d;
+  --rdx-h4:#5650ad; --rdx-h5:#9c3530;
+  --rdx-s1:#fde68a; --rdx-s1-edge:#c99a00; --rdx-s2:#bfe7fb; --rdx-s2-edge:#3594c6;
+  --rdx-s3:#fbd0e6; --rdx-s3-edge:#c9518a; --rdx-s4:#cdf0c2; --rdx-s4-edge:#46a03a;
+}
+/* The widgets outgrow the 34rem measure; they take the full wrap. */
+.prose > .redex{width:min(calc(var(--wrap) - 3rem), calc(100vw - 3rem));
+  font-size:14px}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;
