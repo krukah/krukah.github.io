@@ -3,6 +3,7 @@ title: "Reducible Expressions"
 date: 2026-11-27
 tags: [software]
 plate: lattice
+permalink: /redex/
 description: >-
   A WASM playground for lambda-calculus reduction, built to get some
   algorithmic sympathy for proof assistants.

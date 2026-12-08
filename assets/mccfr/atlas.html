@@ -1,0 +1,1980 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mccfr Proof Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: a drafting sheet. One ruled grid fills the window; every panel is a fixed cell of it, labelled in
+   its corner like a title block, and only the contents of a cell ever change. Across the top runs the act
+   ruler: the guide's six acts in six equal columns, each with its headlines and every declaration as a cell, lit by the current lineage.
+   Visual grammar, held everywhere a declaration appears:
+     glyph   = kind:  ⊢ theorem   ⊨ claim   ≔ def   ≡ abbrev   ⟨⟩ type   ↳ field
+     hue     = act of docs/review.md
+     solid   = reached from the statement;  dashed = reached only from the proof or body
+     filled  = upstream: it rests on this;  outlined = downstream: it builds on this;  inverse = the one you are reading
+     bar     = how much lies upstream (or downstream), square-root scale
+   Spacing runs on one 4px scale (--s1 … --s7); rows in every list are one height (--row). */
+:root {
+  --font-text: "STIX Two Text", "STIX Two", "Times New Roman", Georgia, serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --t-xs: 13px; --t-sm: 14px; --t-md: 15px; --t-lg: 17px;
+  --row: 30px;
+  --ctl: 30px;
+  --gl: 28px;
+  --left: 320px;
+  --right: 380px;
+  --cell: 10px;
+  --cell-gap: 3px;
+}
+/* Two skins, and inversion is a skin: an inverted element (a selection, a pressed control) takes the other theme's
+   palette, so everything inside it, code included, is drawn in the right colours with no per-element fixes. */
+:root { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); }
+:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+:root[data-theme="dark"] { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); color-scheme: dark; }
+:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); color-scheme: dark; }
+  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); }
+}
+.a-matching { --ac: var(--a-matching); } .a-normal { --ac: var(--a-normal); } .a-tree { --ac: var(--a-tree); }
+.a-cfr { --ac: var(--a-cfr); } .a-lottery { --ac: var(--a-lottery); } .a-extensive { --ac: var(--a-extensive); }
+.a-other { --ac: var(--a-other); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-text); font-size: var(--t-lg); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: var(--s4);
+}
+/* Nothing on the sheet is selectable: dragging and hovering never paint stray highlights. */
+* { -webkit-user-select: none; user-select: none; }
+input { -webkit-user-select: text; user-select: text; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+code { font-family: var(--font-code); }
+.sc { font-variant: small-caps; letter-spacing: 0.06em; text-transform: lowercase; }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+.glyph {
+  display: inline-flex; justify-content: center; width: var(--gl); flex: none; font-family: var(--font-text);
+  font-weight: 500; color: var(--ac, var(--ink-2));
+}
+/* Controls are --ctl tall on their outside edge, borders included, so any two controls side by side line up. */
+.seg { display: inline-flex; height: var(--ctl); border: 1px solid var(--ink); flex: none; }
+.seg button { border: 0; background: var(--paper); padding: 0 var(--s4); height: 100%; font-size: var(--t-md); cursor: pointer; white-space: nowrap; }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+.seg button:not([aria-pressed="true"]):hover { background: var(--wash); }
+.label {
+  font-size: var(--t-md); line-height: 20px; color: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em;
+  text-transform: lowercase; flex: none;
+}
+.hint { font-size: var(--t-md); color: var(--ink-3); font-style: italic; }
+
+/* ---------- The sheet: one grid, ruled ---------- */
+.sheet {
+  height: 100%; display: grid; border: 1px solid var(--ink);
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  grid-template-rows: 64px auto minmax(0, 1fr);
+  grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre right";
+}
+.sheet > * { min-width: 0; min-height: 0; }
+.c-title { grid-area: title; border-right: 1px solid var(--rule); }
+.c-bar { grid-area: bar; }
+.c-title, .c-bar { border-bottom: 1px solid var(--ink); }
+.c-ruler { grid-area: ruler; border-bottom: 1px solid var(--ink); }
+.c-left { grid-area: left; border-right: 1px solid var(--rule); display: grid; grid-template-rows: minmax(0, 1fr); }
+.c-centre { grid-area: centre; border-right: 1px solid var(--rule); }
+.c-right { grid-area: right; }
+
+.c-title { display: flex; flex-direction: column; justify-content: center; padding: 0 var(--s5); }
+.c-title h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; }
+.c-title h1 .turn { font-weight: 400; margin-right: 0.35em; }
+.c-title .sub { font-size: var(--t-sm); line-height: 18px; color: var(--ink-3); font-style: italic; }
+.c-title .sub code { font-style: normal; font-size: var(--t-xs); }
+[hidden] { display: none !important; }
+.c-bar { display: flex; align-items: center; gap: var(--s5); padding: 0 var(--s5); }
+.legend { display: flex; gap: var(--s5); font-size: var(--t-md); color: var(--ink-2); }
+.legend > span { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.legend b { display: inline-block; width: 3ch; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bar-ctl { margin-left: auto; display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.theme {
+  border: 1px solid var(--ink); background: var(--paper); height: var(--ctl); width: var(--ctl); padding: 0; flex: none;
+  border-radius: 50%; cursor: pointer; font-size: var(--t-md); display: inline-flex; align-items: center; justify-content: center;
+}
+.layouts button { padding: 0 var(--s3); }
+.theme:hover { background: var(--paper); color: var(--ink); }
+
+/* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
+.c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); padding: var(--s3); }
+.act {
+  padding: var(--s2) var(--s3) var(--s3); display: grid; grid-template-rows: 20px 48px auto; row-gap: var(--s2); min-width: 0;
+  border: 1px solid var(--ac, var(--ink-2)); border-top-width: 3px;
+}
+.hls { display: grid; grid-template-rows: 24px 24px; min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hl {
+  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) var(--cell); column-gap: var(--s1); align-items: center;
+  height: 24px; min-width: 0; border: 0; background: transparent; padding: 0 var(--s1) 0 0; cursor: pointer; text-align: left;
+  font-family: var(--font-code); font-size: var(--t-xs);
+}
+.hl + .hl { border-top: 1px dotted var(--rule); }
+.hl .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.hl .mk { width: var(--cell); height: var(--cell); border: 1px solid var(--rule); }
+.hl.down .mk { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.hl.up .mk { border: 2px solid var(--ac, var(--ink-2)); }
+.hl.sel { background: var(--paper); color: var(--ink); }
+.hl.sel .glyph { color: inherit; }
+.hl.sel .mk { background: var(--ink); border-color: var(--ink); }
+.act-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s3); font-size: var(--t-md); line-height: 20px; }
+.act-h .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ac, var(--ink)); }
+.act-h .name b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: var(--s2); }
+.act-h .tally { display: grid; grid-template-columns: repeat(2, 5ch); font-size: var(--t-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; text-align: right; }
+.act-h .tally .on { color: var(--ink); }
+.cells { display: grid; grid-template-columns: repeat(auto-fill, calc(var(--cell) + var(--cell-gap))); align-content: start; }
+/* Each cell's hit box is its square plus half the gap on every side, so the boxes tile with no gaps. */
+.cell {
+  position: relative; display: block; width: calc(var(--cell) + var(--cell-gap)); height: calc(var(--cell) + var(--cell-gap));
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.cell::before {
+  content: ""; position: absolute; inset: calc(var(--cell-gap) / 2); box-sizing: border-box;
+  border: 1px solid var(--rule); background: transparent;
+}
+.cell.down::before { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.cell.up::before { border: 2px solid var(--ac, var(--ink-2)); }
+.cell.self::before { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+.cell:hover::before { box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--ink); }
+.cell:focus-visible { outline: none; }
+.legend .cell { cursor: default; --ac: var(--ink-2); }
+.legend .cell:hover::before { box-shadow: none; }
+.legend .cell.self:hover::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+
+/* The readout names whatever the pointer is over; only the survey layout shows it. */
+.readout {
+  display: none; grid-column: 1 / -1; grid-template-columns: var(--gl) minmax(0, max-content) auto auto minmax(0, 1fr);
+  column-gap: var(--s4); align-items: center; height: var(--ctl); font-size: var(--t-md); color: var(--ink-2); min-width: 0;
+}
+.readout .nm { font-family: var(--font-code); font-size: var(--t-sm); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readout .ct b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.readout .chap { color: var(--ac, var(--ink-3)); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Panels: a corner label, then a body that scrolls inside a fixed frame ---------- */
+/* Every panel, centre or side, is the same object: a 44px header ruled off below it (label, then a one-line
+   hint), an optional tools band ruled off the same way, then a body with one padding that scrolls inside. */
+.panel { display: grid; grid-template-rows: 44px minmax(0, 1fr); min-height: 0; min-width: 0; }
+.panel.tooled { grid-template-rows: 44px auto minmax(0, 1fr); }
+.panel-h { display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s5); min-width: 0; border-bottom: 1px solid var(--rule); }
+.panel-h .hint .chap { color: var(--ac, var(--ink-2)); }
+.tools { display: grid; gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); min-width: 0; }
+.panel-h .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.panel-b { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s4) var(--s3) var(--s4) var(--s5); }
+
+/* Library */
+
+/* A pane's toggle, then expand-all and collapse-all, one row, one height, flush edges. */
+.toolrow { display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl) var(--ctl); column-gap: var(--s1); height: var(--ctl); }
+.toolrow .seg { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
+.toolrow .seg button { padding: 0 var(--s2); overflow: hidden; text-overflow: ellipsis; }
+.sq-btn {
+  width: var(--ctl); height: var(--ctl); padding: 0; border: 1px solid var(--ink); background: var(--paper); cursor: pointer;
+  font-family: var(--font-code); font-size: var(--t-lg); line-height: 1;
+}
+.sq-btn:hover { background: var(--paper); color: var(--ink); }
+.tools input {
+  width: 100%; height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--ink); background: transparent;
+  font: inherit; font-size: var(--t-lg); color: var(--ink); border-radius: 0;
+}
+.tools input::placeholder { color: var(--ink-3); font-style: italic; }
+.tools input:focus-visible { outline: none; border-bottom-width: 2px; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.chip {
+  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) 4ch; align-items: center; height: var(--ctl);
+  border: 1px solid var(--rule); background: transparent; padding: 0 var(--s3) 0 var(--s1); font-size: var(--t-md);
+  cursor: pointer; text-align: left; white-space: nowrap;
+}
+.chip .lbl { overflow: hidden; text-overflow: ellipsis; }
+.chip .n { color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="false"] { color: var(--ink-3); border-style: dashed; }
+.chip[aria-pressed="false"] .lbl { text-decoration: line-through; }
+.chip[aria-pressed="false"] .glyph { color: var(--ink-3); }
+
+/* Tree pipes, one rule set for the library and the lineage: each level hangs off a line under the centre of its
+   parent's first column (one --gl wide), and every row is --row tall, so the elbows land on the row's middle. */
+.tree ul, .ptree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul ul, .ptree ul ul { margin-left: calc(var(--gl) / 2); }
+.tree ul ul > li, .ptree ul ul > li { position: relative; padding-left: calc(var(--gl) / 2); border-left: 1px solid var(--ink-3); }
+.tree ul ul > li:last-child, .ptree ul ul > li:last-child { border-left-color: transparent; }
+.tree ul ul > li::before, .ptree ul ul > li::before {
+  content: ""; position: absolute; left: -1px; top: 0; width: calc(var(--gl) / 2 - 3px); height: calc(var(--row) / 2);
+  border-left: 1px solid var(--ink-3); border-bottom: 1px solid var(--ink-3);
+}
+.ptree ul ul > li.dashed::before { border-bottom-style: dashed; }
+.row {
+  display: flex; align-items: center; width: 100%; height: var(--row); text-align: left; border: 0; background: none;
+  padding: 0 var(--s2) 0 0; cursor: pointer; white-space: nowrap; min-width: 0;
+}
+.row:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.row.sel { background: var(--paper); color: var(--ink); }
+.row.sel .glyph, .row.sel .ct, .row.sel .num { color: inherit; }
+.row .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.row .tw { width: var(--gl); flex: none; color: var(--ink-3); font-size: 11px; text-align: center; }
+.row.dir .nm { font-weight: 600; }
+.row.file .nm { font-style: italic; }
+.row.decl .nm { font-family: var(--font-code); font-size: var(--t-sm); }
+.row .ct { flex: none; width: 4ch; margin-left: var(--s2); color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.row.chapter .num { width: var(--gl); flex: none; font-weight: 700; color: var(--ac, var(--ink)); font-variant-numeric: tabular-nums; text-align: center; }
+.row.chapter .nm { font-weight: 600; }
+.tree-label { margin-bottom: var(--s1); }
+.empty { color: var(--ink-3); font-style: italic; padding: var(--s2) 0; }
+
+/* Centre: the map, or the declaration in three fixed panels */
+.c-centre { display: grid; grid-template-rows: minmax(0, 1fr); }
+.decl-grid {
+  display: grid; min-height: 0;
+  grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
+  grid-template-areas: "ident neigh" "stmt body";
+}
+.decl-grid > .p-ident { grid-area: ident; border-right: 1px solid var(--rule); }
+.decl-grid > .p-neigh { grid-area: neigh; }
+.decl-grid > .p-stmt { grid-area: stmt; border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+.decl-grid > .p-body { grid-area: body; border-top: 1px solid var(--rule); }
+.panel-h .sym { font-size: var(--t-lg); color: var(--ink-2); }
+.panel-b .none { color: var(--ink-3); font-style: italic; font-size: var(--t-md); margin: 0; }
+
+.ident {
+  display: grid; padding: var(--s4) var(--s5); row-gap: var(--s2); min-width: 0; min-height: 0; overflow: hidden;
+  grid-template-rows: 20px 28px 36px 84px 48px; align-content: start;
+}
+.ident > * { min-width: 0; margin: 0; }
+.note { font-size: var(--t-md); line-height: 20px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note code { font-size: 0.85em; background: var(--wash); padding: 0 var(--s1); }
+.kind { display: flex; align-items: center; gap: var(--s3); font-size: 18px; line-height: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.kind .glyph { width: var(--gl); font-size: 24px; font-weight: 400; color: var(--ac, var(--ink)); }
+.kind .headline { font-weight: 400; font-style: italic; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.ident h2 { font-family: var(--font-code); font-size: 26px; line-height: 36px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ident h2 .ns { color: var(--ink-3); font-weight: 400; }
+.doc { font-size: 19px; line-height: 28px; font-style: italic; max-width: 72ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.doc code { font-style: normal; font-size: 0.8em; background: var(--wash); padding: 1px var(--s1); }
+.doc.none { color: var(--ink-3); }
+.stats {
+  display: grid; align-items: center; grid-auto-rows: 22px; row-gap: var(--s1); font-size: var(--t-md); color: var(--ink-2);
+  grid-template-columns: 7ch 24px 4ch max-content var(--s6) 24px 4ch max-content; column-gap: var(--s2);
+  white-space: nowrap; overflow: hidden; justify-content: start;
+}
+.stats .row-h { color: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em; text-transform: lowercase; }
+.stats b { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.stats .ln { width: 24px; border-top: 2px solid var(--ink); }
+.stats .ln.dashed { border-top-style: dashed; }
+.stats .sq { justify-self: center; width: var(--cell); height: var(--cell); border: 1px solid var(--ink-2); }
+.stats .sq.down { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.stats .sq.up { border: 2px solid var(--ac, var(--ink-2)); }
+
+pre.src { margin: 0; padding: 0; font-family: var(--font-code); font-size: var(--t-sm); line-height: 1.7; tab-size: 2; }
+pre.src.stmt { font-size: var(--t-md); }
+pre.src .ln { display: inline-block; width: 4ch; padding-right: var(--s5); box-sizing: content-box; position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: calc(-1 * var(--s5)) 0 var(--paper); color: var(--ink-3); user-select: none; text-align: right; font-variant-numeric: tabular-nums; }
+pre.src .kw { font-weight: 700; }
+pre.src .cm { color: var(--ink-3); font-style: italic; }
+pre.src :is(.tc, .so, .pu) { color: var(--ink-3); }
+pre.src .self { font-weight: 700; background: var(--paper); color: var(--ink); padding: 0 2px; }
+pre.src .ref { color: inherit; text-decoration: underline 1.5px var(--ac, var(--ink)); text-underline-offset: 4px; }
+pre.src a.ref { cursor: pointer; }
+pre.src .ref.dashed { text-decoration-style: dashed; }
+pre.src a.ref:hover { background: var(--wash); }
+
+/* Neighbourhood graph */
+svg.graph { display: block; }
+#neigh { overflow: hidden; padding: 0; scrollbar-gutter: auto; }
+svg.graph text { font-family: var(--font-code); font-size: 13.5px; fill: var(--ink); }
+svg.graph .ns { fill: var(--ink-3); }
+svg.graph .glyph-t { font-family: var(--font-text); font-size: 16px; fill: var(--ac, var(--ink-2)); }
+svg.graph .node .bar { fill: var(--ac); }
+svg.graph .grp { font-family: var(--font-text); font-size: var(--t-md); fill: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em; }
+svg.graph .node { cursor: pointer; }
+svg.graph .node .box { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; }
+svg.graph .node:hover .box, svg.graph .node:focus .box { stroke: var(--ink); stroke-width: 2; }
+svg.graph .node:focus { outline: none; }
+svg.graph .node.center .box { fill: var(--ink); stroke: var(--ink); }
+svg.graph .node.center text, svg.graph .node.center .ns, svg.graph .node.center .glyph-t { fill: var(--paper); }
+svg.graph .node.center text { font-weight: 700; }
+svg.graph .edge { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+svg.graph .edge.dashed { stroke-dasharray: 5 4; }
+svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style: italic; font-size: var(--t-md); }
+
+/* Map: docs/review.md's diagram, folders as boxes, files as nodes, on a sheet you drag and zoom.
+   With a declaration in hand everything off its lineage recedes, and the river of it stays lit. */
+#map-body { position: relative; overflow: hidden; padding: 0; cursor: grab; touch-action: none; overscroll-behavior: contain; scrollbar-gutter: auto; background:
+  radial-gradient(circle, var(--rule) 1px, transparent 1.5px) 0 0 / 24px 24px; }
+#map-body.dragging { cursor: grabbing; }
+.map {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; gap: var(--s7);
+  padding: var(--s6); background: transparent;
+}
+.map-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.map-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+.map.lit .map-edge { stroke: var(--rule); }
+.map.lit .map-edge.on { stroke: var(--ink); stroke-width: 2.5; }
+.map.lit .mbox:not(.on) { border-color: var(--rule); }
+.map.lit .mbox:not(.on) > header { color: var(--ink-3); }
+.map.lit .fnode:not(.self):not(.down):not(.up) { opacity: 0.32; }
+.map.lit .scell:not(.self):not(.down):not(.up)::before { opacity: 0.32; }
+
+/* The nested map: outer boxes set the frame, inner content is laid out in its own natural shape (reflowed to the
+   frame's proportions) and scaled to fit inside it from the top left. Folder cards hold their files; file chips
+   hold their declarations; each declaration holds its source. Zoom cross-fades a frame's label into its content. */
+.map.nest { gap: 64px; padding: 32px; }
+.map.nest .map-row { gap: 24px; }
+/* Cards keep one hairline at every zoom (1px on screen), and the same border whether or not they hold the lineage. */
+.card { position: relative; height: 300px; border: 0; background: var(--paper); overflow: hidden; }
+/* The frame is drawn on top of everything the card holds, so no content or background can cover an edge. Its width
+   is set on the rim alone: a variable on the sheet would restyle every element beneath it on each zoom step. */
+.card > .rim { position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 1px solid var(--ink); }
+.card > .summary {
+  display: grid; position: absolute; inset: 0; align-content: start; row-gap: calc(var(--sf) * 0.25);
+  padding: calc(var(--sf) * 0.35); background: var(--paper);
+}
+.card > .summary .stitle { font-size: var(--sf); line-height: 1.1; font-weight: 600; white-space: nowrap; }
+.card > .summary .big { font-size: calc(var(--sf) * 0.42); line-height: 1.3; }
+.card > .summary .strip { gap: calc(var(--sf) * 0.06); }
+.card > .summary .scell { width: calc(var(--sf) * 0.5); height: calc(var(--sf) * 0.5); }
+.card > .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
+.nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Hover is instant; a click eases. While `easing` is on the page (a moment after any click or key), colours,
+   borders and fades transition, and replaced panel contents fade in; a pointer-driven change turns them off. */
+html.easing *, html.easing *::before, html.easing *::after {
+  transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease,
+    opacity 0.24s ease, visibility 0.24s !important;
+}
+.map.nest.instant *, .map.nest.instant *::before, .map.nest.instant *::after { transition: none !important; }
+.card > .nest-in > .mbox { border: 0; }
+.map.nest .fnode { position: relative; overflow: hidden; }
+/* Inside a card everything flows left to right, wrapping, so a content box can take any proportions its frame asks. */
+.map.nest .layer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2); }
+.map.nest .layer > .fnode { flex: 0 0 176px; }
+.map.nest .layer > .mbox { flex: 1 1 380px; }
+.map.nest .fnode > .decls {
+  display: grid; position: absolute; left: 0; top: 0; transform-origin: 0 0; margin: 0; padding: 4px; border: 0; background: var(--paper);
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 2px 8px; align-content: start;
+}
+.map.nest .dent { position: relative; overflow: hidden; height: 40px; border-bottom: 1px dotted var(--rule); }
+.map.nest .dent > .drow { height: 18px; }
+.map.nest .dent > pre.msrc {
+  display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; margin: 0; padding: 2px 4px; font-size: 12px; line-height: 1.5;
+  white-space: pre; background: var(--paper); width: max-content;
+}
+.map.nest .dent > pre.msrc .ln { width: 3ch; margin-right: 1ch; }
+.map.nest .map-edge path { vector-effect: non-scaling-stroke; }
+.map.nest .decls .dfile { grid-column: 1 / -1; }
+
+/* The ladder of abstraction: zooming out folds files into their folder, zooming in opens files into their
+   declarations. Each rung is laid out in full and shown by the map's level; nothing is built on the fly. */
+.summary, .decls { display: none; }
+.map[data-level="0"] .mbox > .layer, .map[data-level="0"] .mbox > .flow { display: none; }
+.map[data-level="0"] .summary { display: grid; row-gap: var(--s4); padding-top: var(--s4); }
+.map[data-level="0"] .mbox > header { height: 96px; }
+.map[data-level="0"] .mbox > header .tok, .map[data-level="0"] .mbox > header .tok.text { font-size: 40px; }
+.map[data-level="0"] .mbox > header .ct { font-size: 28px; }
+.map[data-level="0"] .mbox > header .sep { font-size: 40px; }
+.summary .big { font-size: 30px; line-height: 40px; color: var(--ink-2); }
+.summary .big b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.summary .strip { display: flex; flex-wrap: wrap; gap: 0; }
+.scell { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.scell::before {
+  content: ""; position: absolute; inset: 4px; border: 2px solid var(--rule); border-left: 8px solid var(--ac, var(--ink-3)); background: var(--paper);
+}
+.scell.down::before { background: color-mix(in srgb, var(--ac, var(--ink)) 35%, var(--paper)); border-color: var(--ac, var(--ink)); }
+.scell.up::before { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 3px var(--ac, var(--ink)); }
+.scell.self::before { background: var(--ink); border-color: var(--ink); }
+.scell:hover::before { outline: 3px solid var(--ink); }
+.map[data-level="2"] .decls { display: grid; padding: var(--s1) 0 2px; border-top: 1px dotted var(--rule); margin-top: 2px; }
+.decls .dfile { color: var(--ink-3); font-style: italic; font-family: var(--font-text); font-size: 11px; padding-top: var(--s1); }
+.drow {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; height: 18px; border: 0; background: none;
+  padding: 0 var(--s1) 0 0; cursor: pointer; font: inherit; font-size: 11px; color: var(--ink-2); text-align: left; white-space: nowrap;
+}
+.drow .glyph { width: 18px; font-size: 12px; }
+.drow span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.drow:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.drow.down { color: var(--ink); font-weight: 700; }
+.drow.up { color: var(--ink); text-decoration: underline 1.5px dotted var(--ac, var(--ink)); text-underline-offset: 2px; }
+.drow.self { background: var(--paper); color: var(--ink); }
+.drow.self .glyph { color: inherit; }
+.map.lit[data-level="2"] .drow:not(.self):not(.down):not(.up) { opacity: 0.45; }
+.map[data-level="3"] .decls { display: grid; row-gap: 3px; padding: 2px 0; border-top: 1px dotted var(--rule); margin-top: 2px; }
+.dent { display: block; min-width: 0; }
+.dent pre.msrc { display: none; }
+.map[data-level="3"] .dent pre.msrc {
+  display: block; margin: 0 0 0 2px; padding: 1px 0 2px 3px; border-left: 1px solid var(--rule); font-size: 4.5px; line-height: 1.6;
+  white-space: pre; overflow: hidden; color: var(--ink);
+}
+.map[data-level="3"] .dent pre.msrc .ln { width: 3ch; margin-right: 1ch; }
+.map[data-level="3"] .drow { font-size: 6px; height: 9px; grid-template-columns: 9px minmax(0, 1fr); font-weight: 700; }
+.map[data-level="3"] .drow .glyph { width: 9px; font-size: 6.5px; }
+.map[data-level="3"] .decls .dfile { font-size: 5px; }
+.map.lit[data-level="3"] .dent:has(> .drow:not(.self):not(.down):not(.up)) { opacity: 0.5; }
+.map[data-level="3"] .dent:has(> .drow.self) pre.msrc { border-left: 1px solid var(--ink); }
+.tok.decl.self { background: var(--paper); color: var(--ink); }
+.tok.decl.self .glyph { color: inherit; }
+.tok.decl.down { text-decoration: underline 2px var(--ac, var(--ink)); text-underline-offset: 3px; }
+.tok.decl.up { text-decoration: underline 2px dotted var(--ac, var(--ink)); text-underline-offset: 3px; }
+.maptools { display: grid; grid-template-columns: minmax(0, 1fr) auto var(--s3) var(--ctl) 6ch var(--ctl) var(--ctl) var(--ctl); column-gap: var(--s1); align-items: center; height: var(--ctl); }
+.maptools .ladder button { padding: 0 var(--s3); }
+.maptools .zoom { text-align: center; font-size: var(--t-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.maptools .legend { gap: var(--s5); min-width: 0; overflow: hidden; }
+.maptools .key { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.maptools .key i { display: inline-block; width: 22px; height: 14px; border: 1px solid var(--ink-3); border-left-width: 3px; }
+.maptools .key i.down { background: var(--wash); border-color: var(--ink); }
+.maptools .key i.up { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.maptools .key i.self { background: var(--ink); border-color: var(--ink); }
+.maptools .key i.off { opacity: 0.32; }
+/* The inspector: a panel of the same build, pinned to the map's corner. */
+.inspector {
+  position: absolute; top: var(--s4); right: var(--s4); width: 380px; background: var(--paper); border: 1px solid var(--ink);
+  display: grid; grid-template-rows: 44px auto; cursor: default; box-shadow: 4px 4px 0 var(--rule);
+}
+.inspector .panel-h .label { color: var(--ink); }
+.inspector .in-b { display: grid; row-gap: var(--s2); padding: var(--s4) var(--s5); grid-template-rows: 28px 32px 48px auto var(--ctl); }
+.inspector .kind { font-size: var(--t-md); }
+.inspector h3 { margin: 0; font-family: var(--font-code); font-size: 18px; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inspector h3 .ns { color: var(--ink-3); font-weight: 400; }
+.inspector .doc { font-size: var(--t-md); line-height: 24px; -webkit-line-clamp: 2; margin: 0; }
+.inspector .flowstat { display: grid; grid-template-columns: var(--cell) 10ch 4ch 1fr; column-gap: var(--s2); row-gap: var(--s1); align-items: center; font-size: var(--t-md); color: var(--ink-2); }
+.inspector .flowstat b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.inspector .flowstat .sq { width: var(--cell); height: var(--cell); border: 1px solid var(--ink-2); }
+.inspector .flowstat .sq.down { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.inspector .flowstat .sq.up { border: 2px solid var(--ac, var(--ink-2)); }
+.inspector .acts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s2); }
+.inspector .acts button { height: var(--ctl); border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-size: var(--t-md); }
+.inspector .acts button:hover { background: var(--paper); color: var(--ink); }
+.inspector.preview { border-style: dashed; }
+.map-row { display: grid; gap: var(--s5); position: relative; }
+.mbox {
+  position: relative; background: var(--paper); border: 1px solid var(--ink); min-width: 0;
+  padding: 0 var(--s4) var(--s4); display: flex; flex-direction: column; align-items: stretch; gap: var(--s2);
+}
+.mbox.sub { border: 1px dashed var(--ink-3); padding: 0 var(--s3) var(--s3); }
+.mbox > header {
+  display: flex; align-items: center; gap: var(--s2); height: 36px; border-bottom: 1px solid var(--rule); margin: 0 calc(-1 * var(--s4));
+  padding: 0 var(--s4);
+}
+.mbox.sub > header { height: var(--ctl); margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); border-bottom-style: dashed; }
+.mbox > header .ct { margin-left: auto; color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+/* Inside a folder every file sits in one track of a fixed grid, from the left; a subfolder takes a whole row. */
+.layer { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); align-items: start; gap: var(--s2); }
+.layer > .mbox { grid-column: 1 / -1; }
+.flow { color: var(--ink-3); font-size: var(--t-xs); line-height: 1; padding-left: var(--s3); }
+.map[data-level="0"] .layer.own, .map[data-level="1"] .layer.own { display: none; }
+.map[data-level="3"] .layer { grid-template-columns: repeat(auto-fill, minmax(392px, 1fr)); }
+.tok {
+  border: 0; background: none; padding: 0 2px; cursor: pointer; font: inherit; color: inherit; white-space: nowrap;
+}
+.hit { cursor: pointer; }
+.tok:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fnode.hit:hover { border-color: var(--ink); }
+.mbox > header.hit:hover { background: var(--wash); }
+.mbox > header.hit:hover > .tok:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.map[data-level="3"] .dent:hover > pre.msrc { border-left-color: var(--ink); }
+.scell { display: block; }
+.tok.text { cursor: default; text-decoration: none; }
+.tok.folder { color: var(--ink-2); }
+.mbox > header .tok { font-family: var(--font-code); font-size: var(--t-sm); font-weight: 600; }
+.mbox > header .tok.text { font-family: var(--font-text); font-size: var(--t-md); }
+.sep { color: var(--ink-3); }
+.fnode {
+  display: flex; flex-direction: column; align-items: stretch; min-height: 28px; min-width: 0;
+  padding: 2px var(--s2) 2px var(--s2); border: 1px solid var(--rule); border-left: 3px solid var(--ac, var(--ink-3));
+  font-family: var(--font-code); font-size: var(--t-xs); background: var(--paper);
+}
+.fname { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); min-height: 22px; }
+.fnode .decl { display: inline-flex; align-items: center; color: var(--ink-2); }
+.fnode .decl .glyph { width: var(--gl); }
+.fnode.down { background: var(--wash); border-color: var(--ac, var(--ink)); }
+.fnode.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
+.fnode.self { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.fnode.self .decl, .fnode.self .tok, .fnode.self .sep { color: inherit; }
+
+/* Lineage */
+
+.prow .go.again { color: var(--ink-3); }
+.prow .go.again::after { content: " ↑"; }
+.tools.lineage { grid-template-rows: 30px calc(3 * 22px); }
+
+.tools p { margin: 0; font-size: var(--t-md); line-height: 22px; color: var(--ink-2); font-style: italic; overflow: hidden; }
+.ptree { font-family: var(--font-code); font-size: var(--t-sm); }
+/* A lineage row has the library row's columns: a --gl toggle cell, a --gl glyph cell, then the name. */
+.prow { display: flex; align-items: center; gap: 0; height: var(--row); }
+.prow.hit:hover .go { text-decoration: underline; text-underline-offset: 3px; }
+.prow.hit:hover { background: var(--wash); }
+.prow .glyph { font-size: 16px; }
+.prow .tw {
+  width: 20px; height: 20px; flex: none; margin: 0 calc((var(--gl) - 20px) / 2); border: 1px solid var(--ink-3); background: var(--paper); color: var(--ink-2);
+  cursor: pointer; padding: 0; font-size: 13px; line-height: 1; font-family: var(--font-code);
+}
+.prow .tw:hover, .prow .tw[aria-expanded="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.prow .tw.leaf { visibility: hidden; }
+.prow .go {
+  flex: 1; border: 0; background: none; padding: 2px var(--s1); cursor: pointer; font: inherit; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.prow .go:hover { text-decoration: underline; text-underline-offset: 3px; }
+.prow .go.root { flex: 0 1 auto; font-weight: 700; background: var(--paper); color: var(--ink); padding-inline: var(--s2); }
+.mag { margin-left: auto; display: flex; align-items: center; gap: var(--s2); padding-left: var(--s2); flex: none; }
+.mag .track { width: 48px; height: 4px; background: var(--wash); }
+.mag .fill { display: block; height: 100%; background: var(--ac, var(--ink)); }
+.mag .v { font-family: var(--font-text); font-size: var(--t-sm); color: var(--ink-3); width: 3.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Layouts: the same containers, rearranged; a hidden container is simply not placed ---------- */
+/* map    = the atlas alone.  read = library, statement and proof.  survey = the ruler as the way in.
+   The top row never moves; only the rows beneath it are re-cut. */
+@media (min-width: 1041px) {
+  .sheet[data-layout="map"]    { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
+  .sheet[data-layout="survey"] {
+    grid-template-rows: 64px minmax(0, auto) minmax(372px, 1fr);
+    grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre";
+  }
+  .sheet[data-layout="map"] .c-ruler, .sheet[data-layout="map"] .c-left, .sheet[data-layout="map"] .c-right,
+  .sheet[data-layout="survey"] .c-left, .sheet[data-layout="survey"] .c-right { display: none; }
+  .sheet[data-layout="map"] .c-centre, .sheet[data-layout="survey"] .c-centre { border-right: 0; }
+
+  .sheet[data-layout="survey"] .c-ruler {
+    --cell: 16px; --cell-gap: 4px; overflow: auto; scrollbar-gutter: stable; align-content: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: var(--ctl);
+  }
+  .sheet[data-layout="survey"] .readout { display: grid; }
+  .sheet[data-layout="survey"] .decl-grid {
+    grid-template-columns: minmax(460px, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "ident neigh stmt";
+  }
+  .sheet[data-layout="survey"] .p-body { display: none; }
+  .sheet[data-layout="survey"] .decl-grid > .p-ident,
+  .sheet[data-layout="survey"] .decl-grid > .p-neigh { border-right: 1px solid var(--rule); border-top: 0; }
+  .sheet[data-layout="survey"] .decl-grid > .p-stmt { border-right: 0; border-top: 0; }
+
+  .sheet[data-layout="read"]  { grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre centre"; }
+  .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="read"] .c-right { display: none; }
+  .sheet[data-layout="read"] .c-centre { border-right: 0; }
+
+  .sheet[data-layout="read"] .decl-grid {
+    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: 324px minmax(0, 1fr);
+    grid-template-areas: "ident body" "stmt body";
+  }
+  .sheet[data-layout="read"] .p-neigh { display: none; }
+  .sheet[data-layout="read"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
+  .sheet[data-layout="read"] .decl-grid > .p-body { border-top: 0; }
+}
+
+/* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */
+.drawer-toggle { display: none; }
+@media (max-width: 1500px) {
+  .decl-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "ident ident" "neigh neigh" "stmt body"; }
+  .decl-grid > .p-ident { border-right: 0; }
+  .decl-grid > .p-neigh { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 1280px) {
+  :root { --left: 290px; --right: 340px; }
+  .c-ruler { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1040px) {
+  html, body { height: auto; }
+  .sheet {
+    height: auto; grid-template-columns: var(--left) minmax(0, 1fr);
+    grid-template-rows: 64px 64px auto 720px 560px;
+    grid-template-areas: "title title" "bar bar" "ruler ruler" "left centre" "right right";
+  }
+  .c-title { border-right: 0; border-bottom-color: var(--rule); }
+  .c-right { border-top: 1px solid var(--ink); }
+}
+@media (max-width: 720px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 64px auto auto auto 900px 560px;
+    grid-template-areas: "title" "bar" "ruler" "left" "centre" "right";
+  }
+  .c-title, .c-left, .c-centre { border-right: 0; }
+  .c-bar { flex-wrap: wrap; padding-block: var(--s3); }
+  .legend { flex-wrap: wrap; }
+  .bar-ctl { margin-left: 0; }
+  .c-ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-left { display: block; border-top: 1px solid var(--ink); }
+  .c-left .lib-wrap { display: none !important; }
+  .c-left.open .lib-wrap { display: grid !important; }
+  .drawer-toggle {
+    display: flex; justify-content: space-between; align-items: center; height: 44px; border: 0; background: var(--paper);
+    padding: 0 var(--s5); cursor: pointer; font-size: var(--t-lg); width: 100%;
+  }
+  #tree-body { max-height: 70vh; }
+  .decl-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 340px 320px 360px 420px; grid-template-areas: "ident" "neigh" "stmt" "body"; }
+  .decl-grid > .p-stmt { border-right: 0; }
+  .ident h2 { font-size: 21px; }
+  .map-row { grid-template-columns: minmax(0, 1fr) !important; }
+}
+</style>
+
+<div class="sheet" id="sheet" data-layout="map">
+  <header class="c-title">
+    <h1><span class="turn">⊢</span>Mccfr Proof Atlas</h1>
+    <div class="sub ellipsis" id="sub">Loading declarations…</div>
+  </header>
+
+  <div class="c-bar">
+    <div class="legend" aria-label="Lineage of the current declaration">
+      <span><span class="cell self"></span>this</span>
+      <span><span class="cell down"></span>upstream <b id="n-down">0</b></span>
+      <span><span class="cell up"></span>downstream <b id="n-up">0</b></span>
+    </div>
+    <div class="bar-ctl">
+      <div class="seg layouts" role="group" aria-label="Layout" id="layouts"></div>
+      <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span></button>
+    </div>
+  </div>
+
+  <section class="c-ruler" id="ruler" aria-label="Every declaration, by act of the guide"></section>
+
+  <section class="c-left" id="left" aria-label="Library">
+    <button class="drawer-toggle" id="drawer" aria-expanded="false"><span>Browse the library</span><span>▾</span></button>
+    <div class="lib-wrap panel tooled">
+      <div class="panel-h"><span class="label">Library</span><span class="hint" id="lib-hint"></span></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search names and docstrings" autocomplete="off" aria-label="Search declarations">
+        <div class="chips" id="chips" aria-label="Show kinds"></div>
+        <div class="toolrow">
+          <div class="seg" role="group" aria-label="Library order">
+            <button id="lib-reading" aria-pressed="true">Reading</button>
+            <button id="lib-folders" aria-pressed="false">Folders</button>
+          </div>
+          <button class="sq-btn" id="lib-open" title="Expand all" aria-label="Expand all">+</button>
+          <button class="sq-btn" id="lib-close" title="Collapse all" aria-label="Collapse all">−</button>
+        </div>
+      </div>
+      <div class="panel-b" id="tree-body">
+        <div class="tree" id="tree"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-centre" aria-label="Map and declaration">
+    <section class="panel tooled" id="map-view" hidden>
+      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag to pan; scroll or pinch to zoom from folders to files to declarations to source</span></div>
+      <div class="tools">
+        <div class="maptools">
+          <div class="legend">
+            <span class="key"><i class="self"></i>here</span>
+            <span class="key"><i class="down"></i>upstream <b id="m-down">0</b> files</span>
+            <span class="key"><i class="up"></i>downstream <b id="m-up">0</b> files</span>
+            <span class="key"><i class="off"></i>off the lineage</span>
+          </div>
+          <div class="seg ladder" role="group" aria-label="Rung of the map" id="ladder">
+            <button data-rung="0" aria-pressed="false" title="Folders: each a summary of its files">Folders</button>
+            <button data-rung="1" aria-pressed="true" title="Files, as in docs/review.md">Files</button>
+            <button data-rung="2" aria-pressed="false" title="Every declaration in every file">Declarations</button>
+            <button data-rung="3" aria-pressed="false" title="The source of every declaration">Source</button>
+          </div>
+          <span></span>
+          <button class="sq-btn" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+          <span class="zoom" id="zoom-v">100%</span>
+          <button class="sq-btn" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+          <button class="sq-btn" id="zoom-fit" title="Fit the whole map (0)" aria-label="Fit">⤢</button>
+          <button class="sq-btn" id="zoom-here" title="Centre on the current declaration (.)" aria-label="Locate">⌖</button>
+        </div>
+      </div>
+      <div class="panel-b" id="map-body"></div>
+    </section>
+    <div class="decl-grid" id="decl-view">
+      <section class="panel p-ident">
+        <div class="panel-h"><span class="label">Declaration</span><span class="hint" id="ident-hint"></span></div>
+        <article class="ident" id="ident"></article>
+      </section>
+      <section class="panel p-neigh">
+        <div class="panel-h"><span class="label">Neighbourhood</span><span class="hint">upstream, to the left · downstream, to the right</span></div>
+        <div class="panel-b" id="neigh"></div>
+      </section>
+      <section class="panel p-stmt">
+        <div class="panel-h"><span class="label">Statement</span><span class="hint" id="stmt-hint"></span></div>
+        <div class="panel-b" id="stmt"></div>
+      </section>
+      <section class="panel p-body">
+        <div class="panel-h"><span class="sym" id="body-sym">∎</span><span class="label" id="body-label">Proof</span><span class="hint" id="body-hint"></span></div>
+        <div class="panel-b" id="body"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="c-right panel tooled" aria-label="Lineage">
+    <div class="panel-h"><span class="label">Lineage</span><span class="hint" id="lin-hint"></span></div>
+    <div class="tools lineage">
+      <div class="toolrow">
+        <div class="seg" role="group" aria-label="Direction">
+          <button id="dir-down" aria-pressed="true">← upstream</button>
+          <button id="dir-up" aria-pressed="false">downstream →</button>
+        </div>
+        <button class="sq-btn" id="tree-open" title="Expand all" aria-label="Expand all">+</button>
+        <button class="sq-btn" id="tree-close" title="Collapse all" aria-label="Collapse all">−</button>
+      </div>
+      <p id="ptree-hint"></p>
+    </div>
+    <div class="panel-b"><div class="ptree" id="ptree"></div></div>
+  </section>
+</div>
+
+<script>
+const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
+/* Hue follows the reading order in docs/review.md: six acts of its twelve chapters. */
+const AREAS = [
+  { key: "matching", label: "Regret matching", chapters: [1, 2] },
+  { key: "normal", label: "Matrix games", chapters: [3, 4, 5] },
+  { key: "tree", label: "The tree", chapters: [6, 7] },
+  { key: "cfr", label: "Vanilla CFR", chapters: [8, 9] },
+  { key: "lottery", label: "Sampling", chapters: [10, 11] },
+  { key: "extensive", label: "MCCFR → Nash", chapters: [12] },
+];
+const AREA_OF_CHAPTER = {};
+AREAS.forEach(a => a.chapters.forEach(c => AREA_OF_CHAPTER[c] = a.key));
+const area = d => AREA_OF_CHAPTER[d.chapter] || "other";
+const span = cs => cs.length > 1 ? `§${cs[0]}–${cs.at(-1)}` : `§${cs[0]}`;
+const FILTERS = [
+  { key: "theorem", label: "theorem", kinds: ["theorem"] },
+  { key: "claim", label: "claim", kinds: ["claim"] },
+  { key: "def", label: "def", kinds: ["def"] },
+  { key: "abbrev", label: "abbrev", kinds: ["abbrev"] },
+  { key: "type", label: "type", kinds: ["structure", "class", "inductive"] },
+  { key: "field", label: "field", kinds: ["field", "constructor"] },
+];
+const FILTER_OF = {};
+FILTERS.forEach(f => f.kinds.forEach(k => FILTER_OF[k] = f.key));
+const LEAN_KW = new Set(("theorem lemma def abbrev structure class inductive instance where extends namespace end variable " +
+  "import by fun match with have obtain let calc show from at if then else do return open section private " +
+  "noncomputable partial deriving using").split(" "));
+/* Greyed, so names and references carry the code: tactics, sorts, and the punctuation that only holds it together. */
+const LEAN_TACTIC = new Set(("exact refine rw simp simpa only intro intros use linarith nlinarith ring abel positivity norm_num " +
+  "field_simp push_cast norm_cast exact_mod_cast omega decide rfl trivial infer_instance ext funext congr specialize " +
+  "nth_rewrite conv exfalso contradiction by_cases split_ifs left right cases induction filter_upwards aesop gcongr").split(" "));
+const LEAN_SORT = new Set(["Type", "Prop", "Sort"]);
+const LEAN_PUNCT = /(:=|=>|[()[\]{}⟨⟩,:|←·])/;
+
+const state = { data: null, by: new Map(), sel: null, dir: "down", query: "", view: "map", order: "reading",
+  filters: new Set(FILTERS.map(f => f.key)), openDirs: new Set(), expanded: new Map(), maxDepth: 1, maxReach: 1,
+  down: new Set(), up: new Set() };
+
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) e.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return e;
+};
+const glyph = (kind, d) => el("span", { class: "glyph" + (d ? " a-" + area(d) : ""), title: kind, "aria-hidden": "true" }, GLYPH[kind] || "·");
+const lastOf = n => n.split(".").at(-1);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+const bodyWord = d => d.kind === "theorem" ? "proof" : "body";
+const press = (id, on) => $(id).setAttribute("aria-pressed", String(on));
+
+/* ---------- Theme and hue ---------- */
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+function paintThemeButton() {
+  const dark = currentTheme() === "dark";
+  $("theme").title = dark ? "Light" : "Dark";
+  $("theme-glyph").textContent = dark ? "○" : "●";
+}
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  store.set("atlas.theme", t);
+  paintThemeButton();
+}
+(() => {
+  const saved = store.get("atlas.theme");
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  paintThemeButton();
+  $("theme").addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
+})();
+
+/* ---------- Easing: a click or key starts a short window in which changes transition ---------- */
+let easingTimer = null;
+function ease() {
+  document.documentElement.classList.add("easing");
+  clearTimeout(easingTimer);
+  easingTimer = setTimeout(() => document.documentElement.classList.remove("easing"), 320);
+}
+let pressedAt = null;
+document.addEventListener("click", e => { pressedAt = [e.clientX, e.clientY]; ease(); }, true);
+document.addEventListener("keydown", () => { pressedAt = null; ease(); }, true);
+/* A pointer that has really moved since the click hands control back to hover, which is instant. */
+const moved = e => !pressedAt || Math.hypot(e.clientX - pressedAt[0], e.clientY - pressedAt[1]) > 8;
+document.addEventListener("mousemove", e => {
+  if (document.documentElement.classList.contains("easing") && moved(e)) document.documentElement.classList.remove("easing");
+}, true);
+/* Contents a click replaced fade in; contents hover replaced just appear. */
+function appear(...els) {
+  if (!document.documentElement.classList.contains("easing")) return;
+  els.forEach(e => e?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease" }));
+}
+
+/* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
+const LAYOUTS = [
+  { key: "map", label: "Map", hint: "The atlas, full screen" },
+  { key: "read", label: "Read", hint: "Library, statement and proof" },
+  { key: "survey", label: "Survey", hint: "The ruler as the way in" },
+];
+function redraw() {
+  if (!state.data) return;
+  const d = state.by.get(state.sel);
+  if (state.view === "map") { if (mapWrap()) applyCam(); else renderMap(d); } else drawNeighbourhood(d);
+}
+function setLayout(key) {
+  $("sheet").dataset.layout = key;
+  store.set("atlas.layout", key);
+  if (key !== "map") store.set("atlas.decl", key);
+  LAYOUTS.forEach(l => press("layout-" + l.key, l.key === key));
+  state.view = key === "map" ? "map" : "decl";
+  $("map-view").hidden = state.view !== "map";
+  $("decl-view").hidden = state.view !== "decl";
+  if (!state.data) return;
+  const d = state.by.get(state.sel);
+  if (state.view === "map") { if (mapWrap()) { paintMap(); applyCam(); } else renderMap(d); } else renderDecl(d);
+}
+const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.decl")) ? store.get("atlas.decl") : "read");
+(() => {
+  $("layouts").replaceChildren(...LAYOUTS.map((l, i) => el("button", {
+    id: "layout-" + l.key, "aria-pressed": "false", title: `${l.hint} (${i + 1})`, onclick: () => setLayout(l.key),
+  }, l.label)));
+  const saved = store.get("atlas.layout");
+  setLayout(LAYOUTS.some(l => l.key === saved) ? saved : "map");
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const l = LAYOUTS[Number(e.key) - 1];
+    if (l) { e.preventDefault(); setLayout(l.key); return; }
+    if (state.view !== "map") return;
+    const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(), ".": () => locate(), "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(3, rungOf(cam.k) + 1)) }[e.key];
+    if (act) { e.preventDefault(); glide(act); }
+  });
+})();
+
+function chapterTitle(d) {
+  const c = state.data.chapters.find(c => c.n === d.chapter);
+  return c ? `§${c.n} ${c.title}` : "";
+}
+function inlineCode(text) {
+  return text.replace(/\*\*/g, "").replace(/\s*\n\s*/g, " ").split(/(`[^`]+`)/).map(part =>
+    part.length > 1 && part.startsWith("`") && part.endsWith("`") ? el("code", {}, part.slice(1, -1)) : part);
+}
+function lineage(name, step) {
+  const seen = new Set(), stack = [].concat(name);
+  while (stack.length) for (const n of step(stack.pop())) if (!seen.has(n)) { seen.add(n); stack.push(n); }
+  return seen;
+}
+
+const upstream = names => lineage(names, n => { const x = state.by.get(n); return [...x.states, ...x.proof]; });
+const downstream = names => lineage(names, n => state.by.get(n).usedBy);
+
+/* ---------- Act ruler: built once; selecting only changes classes ---------- */
+function buildRuler() {
+  const order = [];
+  state.data.chapters.forEach(c => c.files.forEach(f =>
+    state.data.decls.filter(d => d.file === f).forEach(d => order.push(d))));
+  const placed = new Set(order.map(d => d.name));
+  state.data.decls.filter(d => !placed.has(d.name)).forEach(d => order.push(d));
+  $("ruler").replaceChildren(el("div", { class: "readout", id: "readout", "aria-live": "polite" }), ...AREAS.map(a => {
+    const members = order.filter(d => area(d) === a.key);
+    return el("div", { class: "act a-" + a.key, "data-act": a.key },
+      el("div", { class: "act-h" },
+        el("span", { class: "name" }, el("b", {}, span(a.chapters)), a.label),
+        el("span", { class: "tally" }, el("span", { "data-tally": "down" }, "■ 0"), el("span", { "data-tally": "up" }, "□ 0"))),
+      el("div", { class: "hls" }, members.filter(d => d.headline).map(d => el("button", {
+        class: "hl", "data-name": d.name, title: `Headline · ${d.kind} ${d.name}`, onclick: () => select(d.name),
+      }, glyph(d.kind, d), el("span", { class: "nm" }, lastOf(d.name)), el("span", { class: "mk" })))),
+      el("div", { class: "cells" }, members.map(d => el("button", {
+        class: "cell", "data-name": d.name, title: `${d.kind} ${d.name}`, tabindex: -1, "aria-hidden": "true",
+        onclick: () => select(d.name),
+      }))));
+  }));
+  // In the survey the pointer previews: the ruler lights the hovered lineage and the readout names it.
+  const surveying = () => $("sheet").dataset.layout === "survey";
+  $("ruler").addEventListener("mouseover", e => {
+    const c = e.target.closest(".cell, .hl");
+    if (!c || !surveying()) return;
+    const n = c.dataset.name;
+    paintRuler(n, upstream(n), downstream(n));
+  });
+  $("ruler").addEventListener("mouseleave", () => { if (surveying()) paintRuler(); });
+}
+function readout(name, down, up) {
+  const d = state.by.get(name);
+  $("readout").className = "readout a-" + area(d);
+  $("readout").replaceChildren(glyph(d.kind, d), el("span", { class: "nm", title: d.name }, d.name),
+    el("span", { class: "ct" }, el("b", {}, down.size), " upstream"), el("span", { class: "ct" }, el("b", {}, up.size), " downstream"),
+    el("span", { class: "chap" }, chapterTitle(d) || "Outside the guide"));
+}
+function paintRuler(sel = state.sel, down = state.down, up = state.up) {
+  readout(sel, down, up);
+  document.querySelectorAll("#ruler .cell").forEach(c => {
+    const n = c.dataset.name;
+    c.className = "cell" + (n === sel ? " self" : down.has(n) ? " down" : up.has(n) ? " up" : "");
+  });
+  document.querySelectorAll("#ruler .act").forEach(a => {
+    const names = [...a.querySelectorAll(".cell")].map(c => c.dataset.name);
+    const nd = names.filter(n => down.has(n)).length, nu = names.filter(n => up.has(n)).length;
+    const td = a.querySelector('[data-tally="down"]'), tu = a.querySelector('[data-tally="up"]');
+    td.textContent = `■ ${nd}`; td.classList.toggle("on", nd > 0);
+    tu.textContent = `□ ${nu}`; tu.classList.toggle("on", nu > 0);
+  });
+  document.querySelectorAll("#ruler .hl").forEach(h => {
+    const n = h.dataset.name;
+    h.className = "hl" + (n === sel ? " sel" : down.has(n) ? " down" : up.has(n) ? " up" : "");
+  });
+  $("n-down").textContent = down.size;
+  $("n-up").textContent = up.size;
+}
+
+/* ---------- Library ---------- */
+function buildTree(decls) {
+  const root = { dirs: new Map(), files: new Map(), path: "" };
+  for (const d of decls) {
+    const parts = d.file.split("/");
+    let node = root;
+    for (const p of parts.slice(0, -1)) {
+      if (!node.dirs.has(p)) node.dirs.set(p, { name: p, dirs: new Map(), files: new Map(), path: node.path ? node.path + "/" + p : p });
+      node = node.dirs.get(p);
+    }
+    const f = parts.at(-1);
+    if (!node.files.has(f)) node.files.set(f, { name: f, path: d.file, decls: [] });
+    node.files.get(f).decls.push(d);
+  }
+  return root;
+}
+const visible = d => {
+  if (!state.filters.has(FILTER_OF[d.kind])) return false;
+  if (!state.query) return true;
+  const q = state.query.toLowerCase();
+  return d.name.toLowerCase().includes(q) || d.doc.toLowerCase().includes(q);
+};
+const countVisible = node =>
+  [...node.files.values()].reduce((n, f) => n + f.decls.filter(visible).length, 0) +
+  [...node.dirs.values()].reduce((n, d) => n + countVisible(d), 0);
+
+function renderTree() {
+  const host = $("tree");
+  host.replaceChildren();
+  if (!state.filters.size) {
+    host.append(el("div", { class: "empty" }, "Every kind is struck out. Turn one back on to see the library."));
+    return;
+  }
+  if (state.query) {
+    const hits = state.data.decls.filter(visible);
+    if (!hits.length) { host.append(el("div", { class: "empty" }, `Nothing matches “${state.query}”.`)); return; }
+    const ul = el("ul");
+    hits.slice(0, 300).forEach(d => ul.append(el("li", {}, declRow(d, true))));
+    host.append(el("div", { class: "label tree-label" }, `${hits.length} matches`), ul);
+    return;
+  }
+  const lib = state.order === "reading" ? renderReading() : renderDir(state.root.dirs.get("Mccfr"));
+  host.append(lib.children.length ? lib : el("div", { class: "empty" }, "Nothing matches these filters."));
+}
+
+function fileBlock(decls) {
+  const ul = el("ul");
+  const names = new Set(decls.map(d => d.name));
+  decls.filter(d => !names.has(d.parent)).forEach(d => {
+    const members = decls.filter(x => x.parent === d.name);
+    ul.append(el("li", {}, declRow(d), members.length ? el("ul", {}, members.map(x => el("li", {}, declRow(x)))) : null));
+  });
+  return ul;
+}
+
+function toggleRow(cls, key, label, total, extra) {
+  const open = state.openDirs.has(key);
+  return el("button", { class: "row " + cls, "aria-expanded": String(open),
+    onclick: () => { open ? state.openDirs.delete(key) : state.openDirs.add(key); renderTree(); } },
+    el("span", { class: "tw" }, open ? "▾" : "▸"), extra || null, el("span", { class: "nm" }, label), el("span", { class: "ct" }, total));
+}
+
+function renderDir(node) {
+  const ul = el("ul");
+  const merged = new Map();
+  [...node.files.values()].forEach(f => merged.set(f.name.replace(/\.lean$/, ""), { file: f }));
+  [...node.dirs.values()].forEach(d => { const m = merged.get(d.name) || {}; m.dir = d; merged.set(d.name, m); });
+  for (const [name, { file, dir }] of [...merged.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const key = dir ? dir.path : file.path;
+    const decls = file ? file.decls.filter(visible) : [];
+    const total = decls.length + (dir ? countVisible(dir) : 0);
+    if (!total) continue;
+    const li = el("li", {}, toggleRow(dir ? "dir" : "file", key, dir ? name : name + ".lean", total));
+    if (state.openDirs.has(key)) {
+      const inner = fileBlock(decls);
+      if (dir) [...renderDir(dir).children].forEach(c => inner.append(c));
+      li.append(inner);
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
+function renderReading() {
+  const ul = el("ul");
+  const fileDecls = f => state.data.decls.filter(d => d.file === f && visible(d));
+  for (const c of state.data.chapters) {
+    const total = c.files.reduce((n, f) => n + fileDecls(f).length, 0);
+    if (!total) continue;
+    const key = "§" + c.n;
+    const li = el("li", { class: "a-" + (AREA_OF_CHAPTER[c.n] || "other") },
+      toggleRow("dir chapter", key, c.title, total, el("span", { class: "num" }, c.n)));
+    if (state.openDirs.has(key)) {
+      const inner = el("ul");
+      for (const f of c.files) {
+        const decls = fileDecls(f);
+        if (!decls.length) continue;
+        const fli = el("li", {}, toggleRow("file", key + f, f.replace(/^Mccfr\//, ""), decls.length));
+        if (state.openDirs.has(key + f)) fli.append(fileBlock(decls));
+        inner.append(fli);
+      }
+      li.append(inner);
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
+function libraryKeys() {
+  if (state.order === "reading")
+    return state.data.chapters.flatMap(c => ["§" + c.n, ...c.files.map(f => "§" + c.n + f)]);
+  const keys = [];
+  const walk = node => {
+    node.files.forEach(f => keys.push(f.path));
+    node.dirs.forEach(d => { keys.push(d.path); walk(d); });
+  };
+  walk(state.root);
+  return keys;
+}
+
+function setOrder(order) {
+  state.order = order;
+  $("lib-hint").textContent = order === "reading" ? "chapters of docs/review.md" : "folders under Mccfr/";
+  store.set("atlas.order", order);
+  press("lib-folders", order === "folders");
+  press("lib-reading", order === "reading");
+  if (state.sel) revealInTree(state.by.get(state.sel));
+  renderTree();
+}
+
+function declRow(d, full) {
+  return el("button", {
+    class: "row decl" + (state.sel === d.name ? " sel" : ""), title: `${d.kind} ${d.name}`,
+    onclick: () => select(d.name),
+  }, glyph(d.kind, d), el("span", { class: "nm" }, full ? d.name : lastOf(d.name)));
+}
+
+function revealInTree(d) {
+  if (d.chapter) { state.openDirs.add("§" + d.chapter); state.openDirs.add("§" + d.chapter + d.file); }
+  const parts = d.file.replace(/\.lean$/, "").split("/");
+  for (let i = 1; i <= parts.length; i++) {
+    const p = parts.slice(0, i).join("/");
+    state.openDirs.add(p);
+    state.openDirs.add(p + ".lean");
+  }
+}
+
+/* ---------- Selection ---------- */
+function select(name, opts = {}) {
+  const d = state.by.get(name);
+  if (!d) return;
+  state.sel = name;
+  store.set("atlas.sel", name);
+  state.down = upstream(name);
+  state.up = downstream(name);
+  if (!state.query) revealInTree(d);
+  state.expanded = new Map();
+  state.expandAll = false;
+  if (state.view === "map") { if ($("map-body").firstChild) paintMap(); else renderMap(d); } else renderDecl(d);
+  renderTree();
+  paintRuler();
+  renderProofTree();
+  const row = document.querySelector(".tree .row.sel");
+  if (row) row.scrollIntoView({ block: "nearest" });
+  if (window.matchMedia("(max-width: 720px)").matches && !opts.keepDrawer) setDrawer(false);
+}
+
+/* ---------- Map: review.md's diagram, chapters layered so every arrow points down ---------- */
+function layers(ids, edges) {
+  const depth = new Map(ids.map(i => [i, 0]));
+  for (let pass = 0; pass < ids.length; pass++)
+    for (const [a, b] of edges) if (depth.has(a) && depth.has(b) && depth.get(b) < depth.get(a) + 1) depth.set(b, depth.get(a) + 1);
+  const rows = [];
+  ids.forEach(i => (rows[depth.get(i)] ||= []).push(i));
+  return rows.filter(Boolean);
+}
+
+/* Outer frames are fixed by the coarse layout; each frame's contents reflow to its proportions and scale to fit it. */
+function renderMap(d) {
+  const port = $("map-body");
+  const sheet = buildSheet(3, 1280);
+  sheet.removeAttribute("data-level");
+  sheet.classList.add("nest", "measuring");
+  sheet.style.display = "";
+  // Each top folder becomes a card: its summary is the label, the folder itself the content.
+  sheet.querySelectorAll(".map-row > .mbox").forEach(box => {
+    const label = box.querySelector(":scope > .summary");
+    const inner = el("div", { class: "nest-in" });
+    const card = el("section", { class: "card mbox", "data-part": box.dataset.part });
+    box.replaceWith(card);
+    box.removeAttribute("data-part");
+    inner.append(box);
+    card.append(inner, label, el("div", { class: "rim" }));
+  });
+  port.replaceChildren(sheet, el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
+  nestLayout(sheet);
+  drawMapEdges(sheet, sheet.querySelector(".map-edges"), sheet._edges);
+  fitMap();
+  paintMap();
+}
+/* Reflow each content box at a few widths and keep the one whose shape best matches its frame; batched, so each
+   candidate width costs one layout for every frame at once. */
+function fitAll(items, widths) {
+  const best = items.map(() => ({ err: Infinity, w: 0, h: 0 }));
+  for (const mult of widths) {
+    items.forEach(it => { it.inner.style.width = it.base * mult + "px"; });
+    items.forEach((it, i) => {
+      const w = it.inner.offsetWidth || 1, h = it.inner.offsetHeight || 1;
+      const err = Math.abs(Math.log((h / w) / (it.H / it.W)));
+      if (err < best[i].err) best[i] = { err, w, h, mult };
+    });
+  }
+  items.forEach((it, i) => {
+    it.inner.style.width = it.base * best[i].mult + "px";
+    it.s = Math.min(it.W / best[i].w, it.H / best[i].h);
+    it.inner.style.transform = `scale(${it.s})`;
+  });
+}
+function nestLayout(sheet) {
+  state.frames = [];
+  const cards = [...sheet.querySelectorAll(".card")];
+  const fits = cards.map(card => ({ inner: card.querySelector(".nest-in"), W: card.clientWidth || 400, H: card.clientHeight || 300,
+    base: card.clientWidth || 400, card }));
+  fitAll(fits, [1, 1.5, 2, 3, 4, 6]);
+  fits.forEach(f => {
+    const title = f.card.querySelector(".stitle");
+    const sf = Math.min(64, f.W / (Math.max(6, title.textContent.length) * 0.62), f.H / 3.2);
+    f.card.querySelector(".summary").style.setProperty("--sf", sf + "px");
+    f.card._S = f.s;
+    f.card._frame = { el: f.card, parent: null, label: f.card.querySelector(".summary"), inner: f.inner, S: f.s, f: 13, level: 1 };
+    state.frames.push(f.card._frame);
+  });
+  const chips = [...sheet.querySelectorAll(".card .fnode")].filter(n => n.querySelector(":scope > .decls"));
+  const cfits = chips.map(n => ({ inner: n.querySelector(":scope > .decls"), W: n.clientWidth || 176, H: n.clientHeight || 28, base: 176, n }));
+  fitAll(cfits, [1, 2, 3, 4, 6, 8]);
+  cfits.forEach(c => {
+    const S = c.n.closest(".card")._S * c.s;
+    c.n._S = S;
+    c.n._frame = { el: c.n, parent: c.n.closest(".card")._frame, label: c.n.querySelector(":scope > .fname"), inner: c.inner, S, f: 11, level: 2 };
+    state.frames.push(c.n._frame);
+  });
+  sheet.classList.remove("measuring");
+  // Sources are built only when their file opens (see `unfold`); until then each one's scale is estimated from its
+  // longest line and line count, measured off two probes, since a source's box is linear in both.
+  const dents = [...sheet.querySelectorAll(".dent")];
+  if (!dents.length) return;
+  const probe = (cols, rows) => {
+    const pre = renderCode(dents[0]._decl, Array(rows).fill("M".repeat(cols)).join("\n"), 1, "msrc", false);
+    dents[0].append(pre);
+    const size = [pre.offsetWidth, pre.offsetHeight];
+    pre.remove();
+    return size;
+  };
+  const [w1, h1] = probe(10, 1), [w2, h2] = probe(30, 3);
+  const perCol = (w2 - w1) / 20, perRow = (h2 - h1) / 2;
+  const sizes = dents.map(t => [t.clientWidth || 168, t.clientHeight || 18]);
+  dents.forEach((t, i) => {
+    const [W, H] = sizes[i];
+    const lines = t._decl.source.split("\n");
+    const w = w1 + perCol * (Math.max(...lines.map(l => l.length)) - 10), h = h1 + perRow * (lines.length - 1);
+    const parent = t.closest(".fnode")._frame;
+    state.frames.push({ el: t, parent, label: t.querySelector(":scope > .drow"), inner: null,
+      S: parent.S * Math.min(W / w, H / h), f: 12, level: 3, decl: t._decl });
+  });
+  const median = level => { const v = state.frames.filter(f => f.level === level).map(f => f.S).sort((a, b) => a - b); return v[v.length >> 1] || 1; };
+  state.rungK = [null, 1, 2, 3].map(l => l && 10 / ({ 1: 13, 2: 11, 3: 12 }[l] * median(l)));
+}
+function buildSheet(level, width) {
+  const g = state.data.graph;
+  const top = id => { let x = id; while ((g.parts[x] || g.nodes[x])?.parent) x = (g.parts[x] || g.nodes[x]).parent; return x; };
+  const within = (id, box) => { let x = id; while (x) { const o = g.parts[x] || g.nodes[x]; if (o?.parent === box) return x; x = o?.parent; } return null; };
+  const namesOf = files => state.data.decls.filter(x => files.includes(x.file)).map(x => x.name);
+  const short = f => f.replace(/^Mccfr\//, "");
+  // Every target is its smallest container: clicks and previews are resolved by the innermost `.hit` (see mapPointer).
+  const hit = (e, go, names, label) => { e.classList.add("hit"); e._go = go; e._pv = { names, label }; return e; };
+  const firstOf = tk => tk.kind === "decl" ? tk.ref : state.data.firstDecl[tk.ref];
+  const tokens = list => list.flatMap((tk, i) => {
+    const sep = i ? [el("span", { class: "sep" }, "·")] : [];
+    if (tk.kind === "decl") {
+      const x = tk.ref && state.by.get(tk.ref);
+      return [...sep, x
+        ? hit(el("span", { class: "tok decl", "data-name": x.name, title: `${x.kind} ${x.name}` }, glyph(x.kind, x), tk.text), x.name, [x.name], x.name)
+        : el("span", { class: "tok text" }, tk.text)];
+    }
+    if (tk.kind === "text" || !tk.ref) return [...sep, el("span", { class: "tok text" }, tk.text)];
+    const files = tk.files || [tk.ref];
+    const label = tk.kind === "folder" ? tk.text : short(tk.ref);
+    return [...sep, hit(el("span", { class: "tok " + tk.kind, title: label }, tk.text), firstOf(tk), namesOf(files), label)];
+  });
+  const primary = list => list.find(tk => tk.ref && (tk.kind === "file" || tk.kind === "folder")) || list.find(tk => tk.ref);
+  const drow = x => hit(el("span", { class: "drow", "data-name": x.name, title: `${x.kind} ${x.name}` }, glyph(x.kind, x), el("span", {}, lastOf(x.name))),
+    x.name, [x.name], x.name);
+  const node = n => {
+    const lead = primary(n.tokens);
+    const e = el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other"), "data-files": n.files.join("\n"), title: n.files.map(short).join("\n") },
+      el("span", { class: "fname" }, tokens(n.tokens)),
+      level < 2 ? null : el("span", { class: "decls" }, n.files.flatMap(f => [
+        n.files.length > 1 ? el("span", { class: "dfile" }, f.split("/").at(-1)) : null,
+        ...state.data.decls.filter(x => x.file === f).map(x => Object.assign(
+          hit(el("span", { class: "dent" }, drow(x)), x.name, [x.name], x.name), { _decl: x }))])));
+    return lead ? hit(e, firstOf(lead), namesOf(n.files), n.files.map(short).join(" · ")) : e;
+  };
+  const chapter_of = f => state.data.chapters.find(c => c.files.includes(f))?.n;
+  const summary = (decls, title) => {
+    const files = [...new Set(decls.map(x => x.file))];
+    return el("div", { class: "summary" }, el("div", { class: "stitle" }, title),
+      el("div", { class: "big" }, el("b", {}, decls.length), " declarations · ", el("b", {}, files.length), " files"),
+      el("div", { class: "strip" }, files.map(f => {
+        const x = state.by.get(state.data.firstDecl[f]);
+        return hit(el("span", { class: "scell a-" + area(x), "data-files": f, title: short(f) }), x.name, namesOf([f]), short(f));
+      })));
+  };
+  const box = (id, sub) => {
+    const p = g.parts[id];
+    const inside = new Set();
+    const collect = id => (g.parts[id]?.items || []).forEach(x => g.parts[x] ? collect(x) : g.nodes[x].files.forEach(f => inside.add(f)));
+    collect(id);
+    const own = p.tokens.filter(t => t.kind === "file" && t.ref).map(t => t.ref);
+    own.forEach(f => inside.add(f));
+    const files = state.data.decls.filter(x => inside.has(x.file));
+    const head = el("header", {}, tokens(p.tokens), el("span", { class: "ct" }, files.length));
+    const lead = primary(p.tokens);
+    if (lead) hit(head, firstOf(lead), files.map(x => x.name), p.title);
+    const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id }, head);
+    if (!sub) b.append(summary(files, p.title));
+    // The folder's own file (Form.lean beside Form/) is its header at the files rung, and a node of its own below it.
+    if (own.length) b.append(el("div", { class: "layer own" }, own.map(f =>
+      node({ files: [f], chapter: chapter_of(f), tokens: [{ kind: "file", text: f.split("/").at(-1).replace(/\.lean$/, ""), ref: f }] }))));
+    const edges = g.edges.map(([a, c]) => [within(a, id), within(c, id)]).filter(([a, c]) => a && c && a !== c);
+    layers(p.items, edges).forEach((row, i) => {
+      if (i) b.append(el("div", { class: "flow", "aria-hidden": "true" }, "↓"));
+      b.append(el("div", { class: "layer" }, row.map(x => g.parts[x] ? box(x, true) : node(g.nodes[x]))));
+    });
+    return b;
+  };
+  const topEdges = [];
+  g.edges.forEach(([a, c]) => { const x = top(a), y = top(c); if (x !== y && !topEdges.some(([p, q]) => p === x && q === y)) topEdges.push([x, y]); });
+  const wrap = el("div", { class: "map", "data-level": String(level), style: `width:${width}px; display:none` });
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "map-edges");
+  svg.setAttribute("aria-hidden", "true");
+  wrap.append(svg);
+  for (const row of layers(g.roots, topEdges)) {
+    const r = el("div", { class: "map-row", style: `grid-template-columns: repeat(${row.length}, minmax(0, 1fr))` });
+    row.forEach(id => r.append(box(id, false)));
+    wrap.append(r);
+  }
+  wrap._edges = topEdges;
+  wrap._drawn = false;
+  return wrap;
+}
+
+/* Offsets ignore the zoom transform, so edges are drawn once in the map's own coordinates. */
+function offsetIn(node, wrap) {
+  let x = 0, y = 0;
+  for (let e = node; e && e !== wrap; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return { x, y, w: node.offsetWidth, h: node.offsetHeight };
+}
+/* Edges run on the grid: down from a box's left side, across in the gutter between rows, down into the target.
+   Each edge leaving a row gets its own lane in that gutter, and its own column on either box. */
+function drawMapEdges(wrap, svg, edges) {
+  svg.setAttribute("width", wrap.offsetWidth);
+  svg.setAttribute("height", wrap.offsetHeight);
+  svg.replaceChildren();
+  const NS = "http://www.w3.org/2000/svg";
+  const boxOf = id => wrap.querySelector(`.map-row > [data-part="${id}"]`);
+  const placed = edges.map(([a, b]) => ({ a, b, A: boxOf(a), B: boxOf(b) })).filter(e => e.A && e.B)
+    .map(e => ({ ...e, ra: offsetIn(e.A, wrap), rb: offsetIn(e.B, wrap) }));
+  const lanes = new Map(), outs = new Map(), ins = new Map();
+  placed.sort((p, q) => p.ra.y - q.ra.y || p.rb.x - q.rb.x).forEach(e => {
+    const row = e.ra.y + e.ra.h;
+    e.lane = lanes.get(row) || 0; lanes.set(row, e.lane + 1);
+    e.out = outs.get(e.a) || 0; outs.set(e.a, e.out + 1);
+    e.in = ins.get(e.b) || 0; ins.set(e.b, e.in + 1);
+  });
+  const LANE = 14, COL = 24, INSET = 48;
+  for (const e of placed) {
+    const x1 = e.ra.x + INSET + e.out * COL, y1 = e.ra.y + e.ra.h;
+    const x2 = e.rb.x + INSET + e.in * COL, y2 = e.rb.y;
+    const my = y1 + 20 + e.lane * LANE;
+    const g = document.createElementNS(NS, "g");
+    g.dataset.a = e.a;
+    g.dataset.b = e.b;
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", `M${x1},${y1} V${my} H${x2} V${y2 - 1}`);
+    const head = document.createElementNS(NS, "path");
+    head.setAttribute("d", `M${x2 - 10},${y2 - 16} L${x2},${y2 - 1} L${x2 + 10},${y2 - 16}`);
+    g.append(path, head);
+    g.setAttribute("class", "map-edge");
+    svg.append(g);
+  }
+}
+
+/* Build the sources of one file's declarations, the first time that file opens, and scale each to its frame. */
+function unfold(chip) {
+  if (!chip || chip.level !== 2 || chip.unfolded) return;
+  chip.unfolded = true;
+  const kids = state.frames.filter(f => f.parent === chip);
+  kids.forEach(f => {
+    f.inner = renderCode(f.decl, f.decl.source, f.decl.line, "msrc", false);
+    f.inner.style.visibility = "hidden";
+    f.el.append(f.inner);
+    f.o = undefined;
+  });
+  const sizes = kids.map(f => [f.el.clientWidth || 168, f.el.clientHeight || 18, f.inner.offsetWidth || 600, f.inner.offsetHeight || 120]);
+  kids.forEach((f, i) => {
+    const [W, H, w, h] = sizes[i];
+    const s = Math.min(W / w, H / h);
+    f.inner.style.transform = `scale(${s})`;
+    f.S = chip.S * s;
+  });
+}
+
+/* Paint the map for a lineage: the selection by default, or whatever the pointer is previewing. */
+function paintMap(focus = null) {
+  const sheets = [...document.querySelectorAll("#map-body .map")];
+  if (!sheets.length) return;
+  const names = focus ? focus.names : [state.sel];
+  const down = focus ? focus.down : state.down, up = focus ? focus.up : state.up;
+  const here = new Set(names);
+  const hereFiles = new Set(names.map(n => state.by.get(n).file));
+  const fileOf = n => state.by.get(n).file;
+  const downFiles = new Set([...down].map(fileOf).filter(f => !hereFiles.has(f)));
+  const upFiles = new Set([...up].map(fileOf).filter(f => !hereFiles.has(f) && !downFiles.has(f)));
+  for (const wrap of sheets) {
+    wrap.classList.add("lit");
+    wrap.querySelectorAll(".fnode").forEach(n => {
+      const fs = n.dataset.files.split("\n");
+      const k = fs.some(f => hereFiles.has(f)) ? "self" : fs.some(f => downFiles.has(f)) ? "down" : fs.some(f => upFiles.has(f)) ? "up" : "";
+      n.classList.remove("self", "down", "up");
+      if (k) n.classList.add(k);
+    });
+    wrap.querySelectorAll(".scell").forEach(c => {
+      const f = c.dataset.files;
+      c.classList.remove("self", "down", "up");
+      const k = hereFiles.has(f) ? "self" : downFiles.has(f) ? "down" : upFiles.has(f) ? "up" : "";
+      if (k) c.classList.add(k);
+    });
+    wrap.querySelectorAll(".tok.decl, .drow").forEach(t => {
+      const n = t.dataset.name;
+      t.classList.remove("self", "down", "up");
+      const k = here.has(n) ? "self" : down.has(n) ? "down" : up.has(n) ? "up" : "";
+      if (k) t.classList.add(k);
+    });
+    const on = new Set();
+    wrap.querySelectorAll(".mbox").forEach(b => {
+      const lit = !!b.querySelector(".fnode.self, .fnode.down, .fnode.up, .scell.self, .scell.down, .scell.up");
+      b.classList.toggle("on", lit);
+      if (lit) on.add(b.dataset.part);
+    });
+    wrap.querySelectorAll(".map-edge").forEach(e => e.classList.toggle("on", on.has(e.dataset.a) && on.has(e.dataset.b)));
+  }
+  $("m-down").textContent = downFiles.size;
+  $("m-up").textContent = upFiles.size;
+  inspect(focus, down, up, downFiles, upFiles);
+}
+function preview(names, label) {
+  if (!names || !names.length) return paintMap();
+  paintMap({ names, label, down: upstream(names), up: downstream(names) });
+}
+function inspect(focus, down, up, downFiles, upFiles) {
+  const box = $("inspector");
+  if (!box) return;
+  const one = !focus || focus.names.length === 1;
+  const d = state.by.get(focus ? focus.names[0] : state.sel);
+  const parts = d.name.split(".");
+  box.className = "inspector panel" + (focus ? " preview" : "") + " a-" + area(d);
+  const stat = (cls, word, n, files) =>
+    [el("span", { class: "sq " + cls }), el("span", {}, word), el("b", {}, n), el("span", {}, `declarations · ${files} files`)];
+  box.replaceChildren(
+    el("div", { class: "panel-h" }, el("span", { class: "label" }, focus ? "Preview" : "Here"),
+      el("span", { class: "hint ellipsis" }, one ? (chapterTitle(d) || "Outside the guide") : `${focus.names.length} declarations`)),
+    el("div", { class: "in-b" },
+      el("div", { class: "kind" }, one ? glyph(d.kind, d) : el("span", { class: "glyph" }, "▢"), el("span", { class: "sc" }, one ? d.kind : "file or folder")),
+      one ? el("h3", { title: d.name }, parts.length > 1 ? el("span", { class: "ns" }, parts.slice(0, -1).join(".") + ".") : null, parts.at(-1))
+          : el("h3", { title: focus.label }, focus.label),
+      one && d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc)) : el("p", { class: "doc none" }, one ? "No docstring." : ""),
+      el("div", { class: "flowstat" }, stat("down", "upstream", down.size, downFiles.size), stat("up", "downstream", up.size, upFiles.size)),
+      el("div", { class: "acts" },
+        el("button", { onclick: () => glide(() => locate()), title: "Centre the map on it (.)" }, "⌖ Locate"),
+        el("button", { onclick: () => { if (focus && one) select(d.name); openDecl(); }, title: "Open it in the declaration layouts" }, "Read it →"))));
+}
+
+/* ---------- Map camera: drag to pan, scroll to zoom; each frame fades from label to contents as they come legible ---------- */
+const cam = { x: 0, y: 0, k: 1 };
+const KMIN = 0.05, KMAX = 400;
+const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
+const mapWrap = () => document.querySelector("#map-body .map");
+/* A frame shows its contents once their text would be 5–9px on screen; until then, its label. */
+/* One peek at a time: among siblings, only the frame nearest the pointer (or the window's centre) opens, once its
+   contents would be 5–9px on screen; every other frame keeps its label. Opening a frame makes its children the
+   next siblings to choose among, so exactly one chain of frames is open, from folder down to source. */
+function fade(k) {
+  const frames = state.frames || [];
+  const port = $("map-body"), p = port.getBoundingClientRect();
+  const px = p.left + (state.pt ? state.pt[0] : port.clientWidth / 2), py = p.top + (state.pt ? state.pt[1] : port.clientHeight / 2);
+  const dist = el => {
+    const r = el.getBoundingClientRect();
+    return Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom));
+  };
+  const want = new Map();
+  let parent = null;
+  for (const level of [1, 2, 3]) {
+    const siblings = frames.filter(f => f.level === level && f.parent === parent);
+    if (!siblings.length) break;
+    let best = null, bd = Infinity;
+    for (const f of siblings) { const d = dist(f.el); if (d < bd) { bd = d; best = f; } }
+    const o = smooth((k * best.S * best.f - 5) / 4);
+    want.set(best, o);
+    if (o < 0.5) break;
+    unfold(best);
+    parent = best;
+  }
+  for (const fr of frames) {
+    if (!fr.inner) continue;
+    const o = want.get(fr) || 0;
+    if (fr.o !== undefined && Math.abs(fr.o - o) < 0.005) continue;
+    fr.o = o;
+    // A switch, not a blend: the frame shows its label or its contents, flipping once they are legible; a short CSS
+    // fade softens the flip. Only one layer is ever on screen, hoverable or lit.
+    const shown = o >= 0.5 ? 1 : 0, label = 1 - shown;
+    fr.inner.style.opacity = shown.toFixed(3);
+    fr.inner.style.visibility = shown < 0.005 ? "hidden" : "";
+    fr.inner.style.pointerEvents = shown < 0.005 ? "none" : "";
+    fr.label.style.opacity = label.toFixed(3);
+    fr.label.style.visibility = label < 0.005 ? "hidden" : "";
+    fr.label.style.pointerEvents = label < 0.005 ? "none" : "";
+  }
+}
+const rungOf = k => { const r = state.rungK || []; return r[3] && k >= r[3] ? 3 : r[2] && k >= r[2] ? 2 : r[1] && k >= r[1] ? 1 : 0; };
+function applyCam() {
+  const sheet = mapWrap();
+  if (sheet) {
+    sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+    const hair = 1 / cam.k + "px";
+    (sheet._rims ||= [...sheet.querySelectorAll(".card > .rim")]).forEach(r => { r.style.borderWidth = hair; });
+  }
+  fade(cam.k);
+  const port = $("map-body"), step = 24 * cam.k;
+  port.style.backgroundSize = `${step}px ${step}px`;
+  port.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+  $("zoom-v").textContent = cam.k < 10 ? Math.round(cam.k * 100) + "%" : Math.round(cam.k) + "×";
+  const r = rungOf(cam.k);
+  document.querySelectorAll("#ladder button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.rung) === r)));
+}
+function zoomTo(k, cx, cy) {
+  const port = $("map-body");
+  cx ??= port.clientWidth / 2;
+  cy ??= port.clientHeight / 2;
+  k = Math.min(KMAX, Math.max(KMIN, k));
+  cam.x = cx - (cx - cam.x) * k / cam.k;
+  cam.y = cy - (cy - cam.y) * k / cam.k;
+  cam.k = k;
+  applyCam();
+}
+const zoomBy = (f, cx, cy) => zoomTo(cam.k * f, cx, cy);
+/* Clicked camera moves glide: compute where the move ends, then travel there, zoom on a log scale. */
+let glideId = 0;
+function glide(move) {
+  const a = { ...cam };
+  move();
+  const b = { ...cam };
+  Object.assign(cam, a);
+  const id = ++glideId, start = performance.now(), T = 320;
+  const step = now => {
+    if (id !== glideId) return;
+    const t = Math.min(1, (now - start) / T), u = 1 - Math.pow(1 - t, 3);
+    const k = a.k * Math.pow(b.k / a.k, u);
+    // Interpolate the world point under the window's top left, so the path is straight on the map.
+    const wx = (-a.x / a.k) + ((-b.x / b.k) - (-a.x / a.k)) * u, wy = (-a.y / a.k) + ((-b.y / b.k) - (-a.y / a.k)) * u;
+    cam.k = k;
+    cam.x = -wx * k;
+    cam.y = -wy * k;
+    applyCam();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function fitMap() {
+  const port = $("map-body"), sheet = mapWrap();
+  if (!sheet) return;
+  const W = port.clientWidth || 1280, H = port.clientHeight || 800;
+  const w = sheet.offsetWidth || 1280, h = sheet.offsetHeight || H;
+  cam.k = Math.max(KMIN, Math.min(W / w, H / h));
+  cam.x = (W - w * cam.k) / 2;
+  cam.y = Math.max(0, (H - h * cam.k) / 2);
+  applyCam();
+}
+/* Zoom to where the current declaration's own frame at that rung comes legible, centred on it. */
+function goRung(level) {
+  if (level === 0) return fitMap();
+  const wrap = mapWrap();
+  const frame = [null, ".card:has(.fnode.self)", ".fnode.self", ".dent:has(> .drow.self)"][level];
+  const at = [null, ".fnode.self", ".dent:has(> .drow.self)", ".dent:has(> .drow.self)"][level];
+  const target = wrap?.querySelector(frame);
+  const fr = target && (state.frames || []).find(f => f.el === target);
+  if (fr?.level === 3) unfold(fr.parent);
+  zoomTo(fr ? 11 / (fr.S * fr.f) : state.rungK[level]);
+  locate(wrap?.querySelector(at) || target);
+}
+/* Locate pins the selection's top left to one fixed point near the window's top left, whatever the zoom: the
+   card at the folders rung, the file at files, the declaration below that. Moving between rungs only changes
+   what grows from that corner, never where it starts. */
+const ORIGIN = 32;
+function locate(target) {
+  const port = $("map-body"), wrap = mapWrap();
+  if (!wrap) return;
+  const at = [".card:has(.fnode.self)", ".fnode.self", ".dent:has(> .drow.self)", ".dent:has(> .drow.self)"][rungOf(cam.k)];
+  target ||= wrap.querySelector(at) || wrap.querySelector(".fnode.self");
+  if (!target) return;
+  const r = target.getBoundingClientRect(), p = port.getBoundingClientRect();
+  cam.x += p.left + ORIGIN - r.left;
+  cam.y += p.top + ORIGIN - r.top;
+  // The peek follows the pointer; after a locate, it starts on what was located.
+  state.pt = [ORIGIN + 2, ORIGIN + 2];
+  applyCam();
+}
+(() => {
+  const port = $("map-body");
+  // Every scroll zooms, anchored at the pointer, and moves nothing else; panning is drag only. A pinch arrives as
+  // ctrl + wheel with small deltas, so it is scaled up; each event is capped so a fast flick can't lurch.
+  port.addEventListener("wheel", e => {
+    e.preventDefault();
+    glideId++;
+    const r = port.getBoundingClientRect();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002));
+    zoomBy(Math.min(1.2, Math.max(1 / 1.2, f)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  let drag = null;
+  port.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || e.target.closest(".inspector")) return;
+    drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, id: e.pointerId };
+  });
+  port.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (!drag.moved) { drag.moved = true; port.classList.add("dragging"); port.setPointerCapture?.(drag.id); }
+    cam.x = drag.cx + dx;
+    cam.y = drag.cy + dy;
+    applyCam();
+  });
+  const end = () => { if (drag?.moved) { port.classList.remove("dragging"); port.dataset.dragged = "1"; } drag = null; };
+  port.addEventListener("pointerup", end);
+  port.addEventListener("pointercancel", end);
+  // The peek follows the pointer: as it moves, the frame nearest it is the one that opens.
+  let queued = false;
+  port.addEventListener("mousemove", e => {
+    const r = port.getBoundingClientRect();
+    state.pt = [e.clientX - r.left, e.clientY - r.top];
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const sheet = mapWrap(), instant = moved(e);
+      if (instant) sheet?.classList.add("instant");
+      fade(cam.k);
+      sheet?.offsetWidth;
+      sheet?.classList.remove("instant");
+    });
+  });
+  port.addEventListener("mouseleave", () => { state.pt = null; fade(cam.k); });
+  // The innermost `.hit` under the pointer is the target: a word never decides its own hitbox, its container does.
+  let over = null;
+  port.addEventListener("mouseover", e => {
+    if (drag?.moved) return;
+    const h = e.target.closest(".inspector") ? null : e.target.closest(".hit");
+    if (h === over) return;
+    over = h;
+    if (h) preview(h._pv.names, h._pv.label); else preview(null);
+  });
+  port.addEventListener("mouseleave", () => { over = null; preview(null); });
+  port.addEventListener("click", e => {
+    if (e.target.closest("a, .inspector")) return;
+    const h = e.target.closest(".hit");
+    if (h?._go) select(h._go);
+  });
+  // A drag that ends over a name must not also click it.
+  port.addEventListener("click", e => { if (port.dataset.dragged) { delete port.dataset.dragged; e.stopPropagation(); e.preventDefault(); } }, true);
+  $("zoom-in").addEventListener("click", () => glide(() => zoomBy(1.25)));
+  $("zoom-out").addEventListener("click", () => glide(() => zoomBy(0.8)));
+  $("zoom-fit").addEventListener("click", () => glide(() => fitMap()));
+  document.querySelectorAll("#ladder button").forEach(b => b.addEventListener("click", () => glide(() => goRung(Number(b.dataset.rung)))));
+  $("zoom-here").addEventListener("click", () => glide(() => locate()));
+})();
+
+/* ---------- Declaration: three fixed panels, contents swapped ---------- */
+function splitSource(d) {
+  if (["structure", "class", "inductive", "field", "constructor"].includes(d.kind)) return { stmt: d.source, body: "", at: 0 };
+  const lines = d.source.split("\n");
+  const i = lines.findIndex(l => /^  (:=|where)\s*$/.test(l) || /^  \| /.test(l));
+  if (i < 0) return { stmt: d.source, body: "", at: 0 };
+  return { stmt: lines.slice(0, i).join("\n"), body: lines.slice(i).join("\n"), at: i };
+}
+
+function renderDecl(d) {
+  const parts = d.name.split(".");
+  const ns = parts.slice(0, -1).join(".");
+  const parent = d.parent ? state.by.get(d.parent) : null;
+  const word = bodyWord(d);
+  const note = state.data.notes[d.file];
+  $("ident").className = "ident a-" + area(d);
+  $("ident-hint").className = "hint a-" + area(d);
+  $("ident-hint").replaceChildren(el("span", { class: "chap" }, chapterTitle(d) || "Outside the guide"), ` · ${d.file.replace(/^Mccfr\//, "")} : ${d.line}`);
+  $("ident").replaceChildren(
+    el("p", { class: "note", title: note || "" }, note ? ["Guide: ", ...inlineCode(note)] : ""),
+    el("div", { class: "kind" }, glyph(d.kind, d), el("span", { class: "sc" }, d.kind),
+      d.headline ? el("span", { class: "headline" }, "— headline of " + chapterTitle(d)) : null),
+    el("h2", { title: d.name }, ns ? el("span", { class: "ns" }, ns + ".") : null, parts.at(-1)),
+    d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc))
+          : el("p", { class: "doc none" }, parent ? `A ${d.kind} of ${parent.name}.` : "No docstring."),
+    el("div", { class: "stats", role: "table", "aria-label": "Counts" },
+      el("span", { class: "row-h" }, "uses"),
+      el("span", { class: "ln" }), el("b", {}, d.states.length), el("span", {}, "in the statement"), el("span"),
+      el("span", { class: "ln dashed" }), el("b", {}, d.proof.length), el("span", {}, `only in the ${word}`),
+      el("span", { class: "row-h" }, "lineage"),
+      el("span", { class: "sq down" }), el("b", {}, d.depth), el("span", {}, "upstream"), el("span"),
+      el("span", { class: "sq up" }), el("b", {}, d.reach), el("span", {}, "downstream")),
+  );
+  drawNeighbourhood(d);
+  const { stmt, body, at } = splitSource(d);
+  const file = d.file.replace(/^Mccfr\//, "");
+  const n = body ? body.split("\n").length : 0;
+  $("stmt-hint").textContent = `${file}, lines ${d.line}–${body ? d.line + at - 1 : d.end} · solid underlines`;
+  $("stmt").replaceChildren(renderCode(d, stmt, d.line, "stmt"));
+  $("body-sym").textContent = d.kind === "theorem" ? "∎" : "≔";
+  $("body-label").textContent = word;
+  $("body-hint").textContent = body ? `${n} line${n === 1 ? "" : "s"}, from ${d.line + at} · dashed underlines` : "";
+  $("body").replaceChildren(body ? renderCode(d, body, d.line + at, "body")
+    : el("p", { class: "none" }, ["structure", "class", "inductive", "field", "constructor"].includes(d.kind)
+        ? `A ${d.kind} has no ${word}: its fields are its statement.` : `No separate ${word}.`));
+  $("stmt").scrollTop = 0;
+  $("body").scrollTop = 0;
+  appear($("ident"), $("neigh"), $("stmt"), $("body"));
+}
+
+function drawNeighbourhood(d) {
+  const box = $("neigh");
+  const W = box.clientWidth || 900, H = box.clientHeight || 360;
+  box.replaceChildren(renderGraph(d, W, H));
+}
+
+/* The graph never scrolls and never scales: three columns at fixed fractions of the panel, boxes of one size,
+   rows of one height. What doesn't fit is counted on a "more" row; the lineage pane lists everything. */
+function renderGraph(d, W, H) {
+  const RH = 32, BH = 24, CW = 8.15, PAD = 24, TOP = 12;
+  const order = key => (a, b) => (state.by.get(b)[key] - state.by.get(a)[key]) || a.localeCompare(b);
+  const groups = [
+    { label: "statement", dashed: false, items: [...d.states].sort(order("reach")) },
+    { label: bodyWord(d), dashed: true, items: [...d.proof].sort(order("reach")) },
+  ].filter(g => g.items.length);
+  const users = [...d.usedBy].sort(order("reach"));
+  const rows = Math.max(3, Math.floor((H - TOP - 8) / RH));
+  // Share the rows between the groups one at a time, then give back one row wherever a group is cut, for its "more" line.
+  const fit = (lists, budget) => {
+    const shown = lists.map(() => 0);
+    let left = budget - lists.length;
+    for (let moved = true; moved && left > 0;) {
+      moved = false;
+      lists.forEach((l, i) => { if (left > 0 && shown[i] < l.length) { shown[i]++; left--; moved = true; } });
+    }
+    return shown.map((n, i) => n < lists[i].length ? Math.max(0, n - 1) : n);
+  };
+  const leftShown = fit(groups.map(g => g.items), rows);
+  const [rightShown] = fit([users], rows);
+  const inner = W - 2 * PAD;
+  const gap = Math.max(40, Math.min(96, inner * 0.07));
+  const cw = Math.max(150, (inner - 2 * gap) / 3);
+  const xL = PAD, xC = PAD + cw + gap, xR = PAD + 2 * (cw + gap);
+  const cy = Math.round(TOP + (rows * RH) / 2);
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, attrs = {}, ...kids) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) e.setAttribute(k, v);
+    kids.forEach(k => e.append(k.nodeType ? k : document.createTextNode(k)));
+    return e;
+  };
+  const svg = s("svg", { class: "graph", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "group",
+    "aria-label": `What lies upstream and downstream of ${d.name}` });
+  const edges = s("g");
+  svg.append(edges);
+  const curve = (x1, y1, x2, y2, dashed) =>
+    edges.append(s("path", { class: "edge" + (dashed ? " dashed" : ""), d: `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}` }));
+  const label = (name, maxW) => {
+    const segs = name.split(".");
+    let k = 0;
+    while (k < segs.length - 1 && segs.slice(k).join(".").length * CW + 36 > maxW) k++;
+    const shown = segs.slice(k);
+    let last = shown.at(-1);
+    const room = Math.floor((maxW - 36) / CW);
+    if (last.length > room) last = last.slice(0, Math.max(1, room - 1)) + "…";
+    return { ns: (k ? "…" : "") + shown.slice(0, -1).map(x => x + ".").join(""), last };
+  };
+  const node = (name, x, y, w, center) => {
+    const dd = state.by.get(name);
+    const g = s("g", { class: `node a-${area(dd)}` + (center ? " center" : ""), tabindex: center ? null : 0, role: center ? null : "link",
+      "aria-label": center ? null : `Go to ${dd.kind} ${name}` });
+    g.append(s("title", {}, `${dd.kind} ${name}` + (dd.doc ? "\n" + dd.doc.replace(/`/g, "") : "")));
+    g.append(s("rect", { class: "box", x, y, width: w, height: BH }));
+    g.append(s("rect", { class: "bar", x, y, width: 3, height: BH }));
+    g.append(s("text", { class: "glyph-t", x: x + 15, y: y + BH / 2 + 5, "text-anchor": "middle" }, GLYPH[dd.kind] || "·"));
+    const { ns, last } = label(name, w);
+    const t = s("text", { x: x + 30, y: y + BH / 2 + 5 });
+    if (ns) t.append(s("tspan", { class: "ns" }, ns));
+    t.append(s("tspan", {}, last));
+    g.append(t);
+    if (!center) {
+      g.addEventListener("click", () => select(name));
+      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(name); } });
+    }
+    return g;
+  };
+  const more = (x, y, n) => svg.append(s("text", { class: "more", x: x + 30, y: y + BH / 2 + 5 }, `+${n} more · in the lineage`));
+  let y = TOP;
+  groups.forEach((g, i) => {
+    svg.append(s("text", { class: "grp", x: xL, y: y + RH - 12 }, `${g.label} · ${g.items.length}`));
+    y += RH;
+    g.items.slice(0, leftShown[i]).forEach(n => {
+      curve(xL + cw, y + BH / 2, xC, cy, g.dashed);
+      svg.append(node(n, xL, y, cw));
+      y += RH;
+    });
+    if (leftShown[i] < g.items.length) { more(xL, y, g.items.length - leftShown[i]); y += RH; }
+  });
+  if (!groups.length) svg.append(s("text", { class: "more", x: xL, y: TOP + RH - 12 }, "Nothing upstream in the library"));
+  let yr = TOP;
+  svg.append(s("text", { class: "grp", x: xR, y: yr + RH - 12 }, `downstream · ${users.length}`));
+  yr += RH;
+  users.slice(0, rightShown).forEach(n => {
+    curve(xC + cw, cy, xR, yr + BH / 2, !state.by.get(n).states.includes(d.name));
+    svg.append(node(n, xR, yr, cw));
+    yr += RH;
+  });
+  if (rightShown < users.length) more(xR, yr, users.length - rightShown);
+  if (!users.length) svg.append(s("text", { class: "more", x: xR, y: yr + BH / 2 + 5 }, "Nothing builds on it yet"));
+  svg.append(node(d.name, xC, cy - BH / 2, cw, true));
+  return svg;
+}
+
+/* `live` sources link each reference; the map's do not, since a click there picks the declaration around it. */
+function renderCode(d, text, firstLine, part, live = true) {
+  const deps = [...d.states, ...d.proof, ...d.usedBy];
+  const byLast = new Map();
+  deps.forEach(n => { if (!byLast.has(lastOf(n))) byLast.set(lastOf(n), n); });
+  const ns = d.name.split(".").slice(0, -1);
+  const resolve = tok => {
+    if (tok === d.name || tok === lastOf(d.name)) return d.name;
+    for (let i = ns.length; i >= 0; i--) {
+      const full = [...ns.slice(0, i), tok].join(".");
+      if (state.by.has(full) && (full === d.name || deps.includes(full))) return full;
+    }
+    if (state.by.has(tok)) return tok;
+    return byLast.get(lastOf(tok)) || null;
+  };
+  const pre = el("pre", { class: "src " + part });
+  let inBlock = false;
+  text.split("\n").forEach((line, i) => {
+    pre.append(el("span", { class: "ln" }, String(firstLine + i)));
+    let rest = line;
+    while (rest.length) {
+      let m;
+      if (inBlock) {
+        const end = rest.indexOf("-/");
+        const chunk = end < 0 ? rest : rest.slice(0, end + 2);
+        pre.append(el("span", { class: "cm" }, chunk));
+        rest = rest.slice(chunk.length);
+        if (end >= 0) inBlock = false;
+        continue;
+      }
+      if (rest.startsWith("/-")) { inBlock = true; continue; }
+      if (rest.startsWith("--")) { pre.append(el("span", { class: "cm" }, rest)); break; }
+      if ((m = rest.match(/^[A-Za-z_À-ɏͰ-Ͽ][\w'.À-ɏͰ-Ͽ!?₀-₉ᵥ]*/))) {
+        const tok = m[0].replace(/\.+$/, "");
+        const target = LEAN_KW.has(tok) || LEAN_SORT.has(tok) ? null : resolve(tok);
+        if (LEAN_KW.has(tok)) pre.append(el("span", { class: "kw" }, tok));
+        else if (LEAN_SORT.has(tok)) pre.append(el("span", { class: "so" }, tok));
+        else if (target === d.name) pre.append(el("span", { class: "self" }, tok));
+        else if (target) {
+          const t = state.by.get(target);
+          const cls = `ref a-${area(t)}` + (!d.states.includes(target) && d.proof.includes(target) ? " dashed" : "");
+          pre.append(live
+            ? el("a", { class: cls, href: "#", title: `${t.kind} ${target}`, onclick: e => { e.preventDefault(); select(target); } }, tok)
+            : el("span", { class: cls }, tok));
+        } else if (LEAN_TACTIC.has(tok)) pre.append(el("span", { class: "tc" }, tok));
+        else pre.append(tok);
+        rest = rest.slice(tok.length || 1);
+        continue;
+      }
+      m = rest.match(/^[^A-Za-z_À-ɏͰ-Ͽ/-]+/) || [rest[0]];
+      m[0].split(LEAN_PUNCT).forEach((piece, j) => { if (piece) pre.append(j % 2 ? el("span", { class: "pu" }, piece) : piece); });
+      rest = rest.slice(m[0].length);
+    }
+    pre.append("\n");
+  });
+  return pre;
+}
+
+/* ---------- Lineage ---------- */
+function children(name) {
+  const d = state.by.get(name);
+  if (state.dir === "up") return d.usedBy.map(n => ({ n, dashed: !state.by.get(n).states.includes(name) }));
+  return [...d.states.map(n => ({ n, dashed: false })), ...d.proof.map(n => ({ n, dashed: true }))];
+}
+function renderProofTree() {
+  const d = state.by.get(state.sel);
+  press("dir-down", state.dir === "down");
+  press("dir-up", state.dir === "up");
+  $("lin-hint").textContent = state.dir === "down" ? `upstream of ${lastOf(d.name)}` : `downstream of ${lastOf(d.name)}`;
+  $("ptree-hint").textContent = state.dir === "down"
+    ? `${d.depth} declarations upstream of ${lastOf(d.name)}. Open a branch to follow it to the foundations.`
+    : `${d.reach} declarations downstream of ${lastOf(d.name)}. Open a branch to follow it to the headlines.`;
+  const ul = el("ul");
+  ul.append(treeNode(d.name, false, "", true, new Set()));
+  $("ptree").replaceChildren(ul);
+  appear($("ptree"));
+}
+function magnitude(d) {
+  const down = state.dir === "down";
+  const v = down ? d.depth : d.reach;
+  const max = down ? state.maxDepth : state.maxReach;
+  return el("span", { class: "mag a-" + area(d), title: down ? `${v} upstream` : `${v} downstream` },
+    el("span", { class: "track" }, el("span", { class: "fill", style: `width:${(Math.sqrt(v / max) * 100).toFixed(1)}%` })),
+    el("span", { class: "v" }, String(v)));
+}
+function treeNode(name, dashed, path, isRoot, seen) {
+  const d = state.by.get(name);
+  const kids = children(name);
+  const key = path + "/" + name;
+  const again = seen.has(name);
+  seen.add(name);
+  const open = isRoot || (state.expanded.get(key) ?? (state.expandAll && !again));
+  const li = el("li", { class: dashed ? "dashed" : null });
+  li.append(el("div", { class: "prow hit", onclick: e => { if (!e.target.closest(".tw")) select(name, { keepDrawer: true }); } },
+    isRoot ? null : el("button", { class: "tw" + (kids.length ? "" : " leaf"), "aria-label": `${open ? "Close" : "Open"} ${name}`,
+      "aria-expanded": kids.length ? String(!!open) : null, tabindex: kids.length ? null : -1,
+      onclick: () => { state.expanded.set(key, !open); renderProofTree(); } }, open ? "−" : "+"),
+    glyph(d.kind, d),
+    el("button", { class: "go" + (isRoot ? " root" : "") + (state.expandAll && again && kids.length ? " again" : ""),
+      title: `${d.kind} ${d.name}` + (state.expandAll && again && kids.length ? " · opened above" : "") },
+      isRoot ? d.name : d.name.split(".").slice(-2).join(".")),
+    magnitude(d),
+  ));
+  if (open && kids.length) {
+    const ul = el("ul");
+    const k2 = state.dir === "down" ? "depth" : "reach";
+    kids.sort((a, b) => (a.dashed - b.dashed) || (state.by.get(b.n)[k2] - state.by.get(a.n)[k2]) || a.n.localeCompare(b.n))
+      .forEach(k => ul.append(treeNode(k.n, k.dashed, key, false, seen)));
+    li.append(ul);
+  }
+  return li;
+}
+
+/* ---------- Boot ---------- */
+function setDrawer(open) {
+  $("left").classList.toggle("open", open);
+  $("drawer").setAttribute("aria-expanded", String(open));
+}
+function boot(data) {
+  state.data = data;
+  data.decls.forEach(d => state.by.set(d.name, d));
+  state.maxDepth = Math.max(1, ...data.decls.map(d => d.depth));
+  state.maxReach = Math.max(1, ...data.decls.map(d => d.reach));
+  state.root = buildTree(data.decls);
+  const counts = {};
+  data.decls.forEach(d => counts[FILTER_OF[d.kind]] = (counts[FILTER_OF[d.kind]] || 0) + 1);
+  const files = new Set(data.decls.map(d => d.file)).size;
+  $("sub").replaceChildren(`${data.decls.length} declarations · ${files} files · `, el("code", {}, data.commit));
+  $("chips").replaceChildren(...FILTERS.map(f => el("button", {
+    class: "chip", "aria-pressed": "true", title: `Show or hide ${f.label}s`,
+    onclick: e => {
+      state.filters.has(f.key) ? state.filters.delete(f.key) : state.filters.add(f.key);
+      e.currentTarget.setAttribute("aria-pressed", String(state.filters.has(f.key)));
+      renderTree();
+    },
+  }, glyph(f.kinds[0]), el("span", { class: "lbl" }, f.label), el("span", { class: "n" }, counts[f.key] || 0))));
+  buildRuler();
+  $("lib-folders").addEventListener("click", () => setOrder("folders"));
+  $("lib-reading").addEventListener("click", () => setOrder("reading"));
+  state.order = store.get("atlas.order") === "folders" ? "folders" : "reading";
+  $("lib-hint").textContent = state.order === "reading" ? "chapters of docs/review.md" : "folders under Mccfr/";
+  press("lib-folders", state.order === "folders");
+  press("lib-reading", state.order === "reading");
+  $("q").addEventListener("input", e => { state.query = e.target.value.trim(); renderTree(); });
+  $("dir-down").addEventListener("click", () => { state.dir = "down"; state.expanded = new Map(); state.expandAll = false; renderProofTree(); });
+  $("dir-up").addEventListener("click", () => { state.dir = "up"; state.expanded = new Map(); state.expandAll = false; renderProofTree(); });
+  $("tree-open").addEventListener("click", () => { state.expanded = new Map(); state.expandAll = true; renderProofTree(); });
+  $("tree-close").addEventListener("click", () => { state.expanded = new Map(); state.expandAll = false; renderProofTree(); });
+  $("lib-open").addEventListener("click", () => { libraryKeys().forEach(k => state.openDirs.add(k)); renderTree(); });
+  $("lib-close").addEventListener("click", () => { state.openDirs.clear(); renderTree(); });
+  $("drawer").addEventListener("click", () => setDrawer(!$("left").classList.contains("open")));
+  const saved = store.get("atlas.sel");
+  select(state.by.has(saved) ? saved : "Extensive.mean_exploit_le", { keepDrawer: true });
+  let resize;
+  window.addEventListener("resize", () => {
+    clearTimeout(resize);
+    resize = setTimeout(redraw, 120);
+  });
+}
+
+fetch("data.json")
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(boot)
+  .catch(err => {
+    $("sub").textContent = "The declaration index (data.json) did not load. Reload the page to try again.";
+    console.error(err);
+  });
+</script>

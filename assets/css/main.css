@@ -270,6 +270,12 @@ main{position:relative; overflow-x:clip}
   font-family:var(--mono); font-size:13px; line-height:1.62}
 .prose pre code{background:none; border:0; padding:0; color:var(--ink);
   font-size:inherit}
+/* A full-width figure: it leaves the prose column and runs gutter to gutter of
+   the window, for a page that needs the room (the proof atlas in /mccfr/).
+   Container units on the body measure the window without its scrollbar. */
+body:has(.bleed){container-type:inline-size}
+.prose .bleed{display:block; width:100cqw; margin-inline:calc(-1 * (max(0px, (100cqw - var(--wrap)) / 2) + 1.5rem)) 0;
+  height:min(88vh, 960px); border:0; border-block:1px solid var(--line); margin-block:2.25rem}
 .prose figure{margin:2rem 0}
 .prose figure .plate{width:min(230px,60%); margin:0 auto}
 .prose figcaption{margin-top:.9rem; font-family:var(--mono); font-size:11.5px;
