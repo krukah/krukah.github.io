@@ -229,7 +229,11 @@ main{position:relative; overflow-x:clip}
 /* ── post page ────────────────────────────────────────────────────────── */
 .post__head{padding:3rem 0 2rem; border-bottom:1px solid var(--line);
   display:grid; gap:1.75rem; grid-template-columns:1fr}
+/* From 720px the plate stands beside the title, and the prose hangs under the title, not under the plate: --hang
+   is the plate's column and the gap. Anything wider than the measure pulls back by --hang to span the page. */
+:root{--hang:0px}
 @media(min-width:720px){
+  :root{--hang:calc(150px + 2.5rem)}
   .post__head{grid-template-columns:150px 1fr; gap:2.5rem; align-items:center}
 }
 .post__title{margin:0; font-family:var(--prose); font-weight:600;
@@ -245,7 +249,7 @@ main{position:relative; overflow-x:clip}
 .post__meta a:hover{color:var(--hot)}
 
 .prose{font-family:var(--prose); font-size:17.5px; line-height:1.72;
-  max-width:var(--measure); padding:2.5rem 0 0; color:var(--ink)}
+  max-width:var(--measure); margin-left:var(--hang); padding:2.5rem 0 0; color:var(--ink)}
 .prose :where(p){margin:0}
 .prose > * + *{margin-top:1.15rem}
 .prose a{color:var(--hot); text-decoration:none;
@@ -274,7 +278,7 @@ main{position:relative; overflow-x:clip}
    the window, for a page that needs the room (the proof atlas in /mccfr/).
    Container units on the body measure the window without its scrollbar. */
 body:has(.bleed){container-type:inline-size}
-.prose .bleed{display:block; width:100cqw; margin-inline:calc(-1 * (max(0px, (100cqw - var(--wrap)) / 2) + 1.5rem)) 0;
+.prose .bleed{display:block; width:100cqw; margin-inline:calc(-1 * (max(0px, (100cqw - var(--wrap)) / 2) + 1.5rem + var(--hang))) 0;
   height:min(88vh, 960px); border:0; border-block:1px solid var(--line); margin-block:2.25rem}
 /* A bleed that ends the post is the post's last screen: exactly the viewport tall, flush to the bottom of the page,
    with the page snapping to it, so the embed never scrolls inside the page. */
@@ -412,7 +416,7 @@ body:has(.prose > .bleed:last-child) :is(.after, footer){display:none}
   --rdx-s3:#fbd0e6; --rdx-s3-edge:#c9518a; --rdx-s4:#cdf0c2; --rdx-s4-edge:#46a03a;
 }
 /* The widgets outgrow the 34rem measure; they take the full wrap. */
-.prose > .redex{width:min(calc(var(--wrap) - 3rem), calc(100vw - 3rem));
+.prose > .redex{width:min(calc(var(--wrap) - 3rem), calc(100vw - 3rem)); margin-left:calc(-1 * var(--hang));
   font-size:14px}
 
 @media (prefers-reduced-motion:reduce){
