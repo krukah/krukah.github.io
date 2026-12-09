@@ -271,17 +271,36 @@ main{position:relative; overflow-x:clip}
   font-family:var(--mono); font-size:13px; line-height:1.62}
 .prose pre code{background:none; border:0; padding:0; color:var(--ink);
   font-size:inherit}
-/* A full-width figure: it leaves the prose column and runs gutter to gutter of
-   the window, for a page that needs the room (the proof atlas in /mccfr/).
-   Container units on the body measure the window without its scrollbar. */
-body:has(.bleed){container-type:inline-size}
-.prose .bleed{display:block; width:100cqw; margin-inline:calc(-1 * (max(0px, (100cqw - var(--wrap)) / 2) + 1.5rem)) 0;
-  height:min(88vh, 960px); border:0; border-block:1px solid var(--line); margin-block:2.25rem}
-/* A bleed that ends the post is the post's last screen: exactly the viewport tall, flush to the bottom of the page,
-   with the page snapping to it, so the embed never scrolls inside the page. */
-.prose > .bleed:last-child{height:100dvh; margin-bottom:0; border-bottom:0; scroll-snap-align:end}
+/* Full width: a figure (.bleed, an iframe such as the proof atlas in /mccfr/) or a stage of widgets (.stage, the
+   workbench in /redex/) leaves the prose column and runs gutter to gutter of the window. Container units on the
+   body measure the window without its scrollbar. */
+body:has(:is(.bleed, .stage)){container-type:inline-size}
+.prose > :is(.bleed, .stage){display:block; width:100cqw; box-sizing:border-box;
+  margin-inline:calc(-1 * (max(0px, (100cqw - var(--wrap)) / 2) + 1.5rem)) 0; margin-block:2.25rem;
+  border:0; border-block:1px solid var(--line)}
+.prose > .bleed{height:min(88vh, 960px)}
+/* A post ends in its interactive part: text first, then the full-width piece as the last thing on the page, with
+   no links or footer after it. An iframe is exactly the viewport tall, and the page snaps to it. */
+.prose > :is(.bleed, .stage):last-child{margin-bottom:0; border-bottom:0}
+.prose > .bleed:last-child{height:100dvh; scroll-snap-align:end}
 html:has(.prose > .bleed:last-child){scroll-snap-type:y proximity}
-body:has(.prose > .bleed:last-child) :is(.after, footer){display:none}
+body:has(.prose > :is(.bleed, .stage):last-child) :is(.after, footer){display:none}
+/* A stage is two columns of widgets, each column stacked; narrower, the widgets stack in their reading order. */
+.prose > .stage{display:grid; gap:0 2rem; padding:1.5rem 1.5rem 3rem; min-height:100dvh; align-content:start;
+  font-size:14px}
+.stage__col{display:flex; flex-direction:column; min-width:0}
+@media(min-width:1100px){
+  .prose > .stage{grid-template-columns:minmax(0, 7fr) minmax(0, 5fr)}
+}
+@media(max-width:1099px){
+  .stage__col{display:contents}
+  .stage [data-redex="rules"]{order:1}
+  .stage [data-redex="examples"]{order:2}
+  .stage [data-redex="workbench"]{order:3}
+  .stage [data-redex="graph"]{order:4}
+}
+/* Inside a stage the workbench's term strip keeps to its column instead of running out to the window. */
+.stage .redex > .rdx-scroll{margin-inline:0; border-inline:1px solid var(--rdx-line)}
 .prose figure{margin:2rem 0}
 .prose figure .plate{width:min(230px,60%); margin:0 auto}
 .prose figcaption{margin-top:.9rem; font-family:var(--mono); font-size:11.5px;
@@ -412,9 +431,7 @@ body:has(.prose > .bleed:last-child) :is(.after, footer){display:none}
   --rdx-s1:#fde68a; --rdx-s1-edge:#c99a00; --rdx-s2:#bfe7fb; --rdx-s2-edge:#3594c6;
   --rdx-s3:#fbd0e6; --rdx-s3-edge:#c9518a; --rdx-s4:#cdf0c2; --rdx-s4-edge:#46a03a;
 }
-/* The widgets take the full wrap, at their own size. */
-.prose > .redex{width:min(calc(var(--wrap) - 3rem), calc(100vw - 3rem));
-  font-size:14px}
+
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;

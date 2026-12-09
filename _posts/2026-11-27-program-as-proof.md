@@ -15,13 +15,20 @@ I was prepared to learn some lofty abstractions and blindly pattern match agains
 
 To be clear, I still haven't grasped all that I want to about computational proof. But one of my sharper intuitions emerged from a mental image that I wanted to realize. From this, a WASM playground was born to visualize symbolic manipulation of terms toward an equivalently simplified form. What follows are some examples of **reducible expression** over elementary constructions in a lambda calculus. I'll tie it to Lean 4 later, but for now consider all the degrees of freedom that a proof assistant has to choose from, and consider how you could constrain these choices.
 
-<div data-redex="rules"></div>
-<div data-redex="examples"></div>
-<div data-redex="workbench" data-example="beta"></div>
-<div data-redex="graph"></div>
 <link rel="stylesheet" href="/assets/redex/redex.css">
 <script type="module">
   import init, { mountAll } from '/assets/redex/redex.js';
   await init();
   mountAll();
 </script>
+
+<section class="stage" aria-label="Redex workbench">
+  <div class="stage__col">
+    <div data-redex="rules"></div>
+    <div data-redex="workbench" data-example="beta"></div>
+  </div>
+  <div class="stage__col">
+    <div data-redex="examples"></div>
+    <div data-redex="graph"></div>
+  </div>
+</section>
