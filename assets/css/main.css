@@ -280,10 +280,9 @@ body:has(:is(.bleed, .stage)){container-type:inline-size}
   border:0; border-block:1px solid var(--line)}
 .prose > .bleed{height:min(88vh, 960px)}
 /* A post ends in its interactive part: text first, then the full-width piece as the last thing on the page, with
-   no links or footer after it. An iframe is exactly the viewport tall, and the page snaps to it. */
+   no links or footer after it. An iframe is at least the viewport tall; the page inside may ask for more. */
 .prose > :is(.bleed, .stage):last-child{margin-bottom:0; border-bottom:0}
-.prose > .bleed:last-child{height:100dvh; scroll-snap-align:end}
-html:has(.prose > .bleed:last-child){scroll-snap-type:y proximity}
+.prose > .bleed:last-child{height:100dvh}
 body:has(.prose > :is(.bleed, .stage):last-child) :is(.after, footer){display:none}
 /* A stage is four panels, two by two and ruled like a drafting sheet, split 3:2: rules beside examples, then the workbench
    beside its graph. Narrower, the panels stack in that order. */

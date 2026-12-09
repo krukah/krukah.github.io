@@ -558,12 +558,13 @@ html.easing *, html.easing *::before, html.easing *::after {
    The top row never moves; only the rows beneath it are re-cut. */
 @media (min-width: 1041px) {
   .sheet[data-layout="map"]    { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
-  /* The survey shows the whole ruler: the sheet grows past the window, and the page scrolls instead of the ruler. */
-  .sheet[data-layout="survey"] {
-    --floor: 648px; height: auto; min-height: 100%;
-    grid-template-rows: 64px auto minmax(var(--floor), 1fr);
-    grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre";
+  /* Read and survey run the ruler, the statement and the proof to their ends: the sheet grows past the window, and
+     the page scrolls instead of them. The library asks for no height of its own and scrolls within what they leave. */
+  .sheet:is([data-layout="read"], [data-layout="survey"]) {
+    height: auto; min-height: 100%; grid-template-rows: 64px auto minmax(648px, 1fr);
   }
+  .sheet:is([data-layout="read"], [data-layout="survey"]) .c-left { contain: size; }
+  .sheet[data-layout="survey"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
   .sheet[data-layout="map"] .c-ruler, .sheet[data-layout="map"] .c-left, .sheet[data-layout="map"] .c-right,
   .sheet[data-layout="survey"] .c-left, .sheet[data-layout="survey"] .c-right { display: none; }
   .sheet[data-layout="map"] .c-centre, .sheet[data-layout="survey"] .c-centre { border-right: 0; }
@@ -572,11 +573,9 @@ html.easing *, html.easing *::before, html.easing *::after {
     --cell: 16px; --cell-gap: 4px; align-content: start;
     grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: var(--ctl);
   }
-  /* The declaration asks for no height of its own: it fills the floor, or the window if that is taller. */
-  .sheet[data-layout="survey"] .c-centre { contain: size; }
   .sheet[data-layout="survey"] .readout { display: grid; }
   .sheet[data-layout="survey"] .decl-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr);
     grid-template-areas: "ident neigh" "stmt body";
   }
   .sheet[data-layout="survey"] .decl-grid > .p-ident,
@@ -2013,20 +2012,21 @@ fetch("data.json")
   follow();
   new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ["data-theme"] });
 })();
-/* The site's frame is a window tall; the survey asks for more when its whole ruler and the floor below need it. */
+/* The site's frame is a window tall; any layout but the wide map asks for as much as its whole sheet needs. */
 (() => {
   const frame = window.frameElement;
   if (!frame) return;
-  const sheet = document.getElementById("sheet"), centre = sheet.querySelector(".c-centre");
+  const sheet = document.getElementById("sheet"), wide = matchMedia("(min-width: 1041px)");
   const fit = () => {
-    if (sheet.dataset.layout !== "survey" || !matchMedia("(min-width: 1041px)").matches) { frame.style.height = ""; return; }
-    const pad = parseFloat(getComputedStyle(document.body).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom);
-    const floor = parseFloat(getComputedStyle(sheet).getPropertyValue("--floor"));
-    const need = centre.getBoundingClientRect().top - sheet.getBoundingClientRect().top + floor + 2 * sheet.clientTop + pad;
+    if (sheet.dataset.layout === "map" && wide.matches) { frame.style.height = ""; return; }
+    const body = getComputedStyle(document.body);
+    sheet.style.minHeight = "0px";
+    const need = sheet.offsetHeight + parseFloat(body.paddingTop) + parseFloat(body.paddingBottom);
+    sheet.style.minHeight = "";
     frame.style.height = `max(100dvh, ${Math.ceil(need)}px)`;
   };
-  new MutationObserver(fit).observe(sheet, { attributes: true, attributeFilter: ["data-layout"] });
-  new ResizeObserver(fit).observe(sheet.querySelector(".c-ruler"));
+  new MutationObserver(fit).observe(sheet, { attributes: true, attributeFilter: ["data-layout"], childList: true, subtree: true });
+  new ResizeObserver(fit).observe(sheet);
   addEventListener("resize", fit);
   fit();
 })();
