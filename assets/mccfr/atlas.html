@@ -5,11 +5,12 @@
 <title>Mccfr Proof Atlas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
 /* Layout: a drafting sheet. One ruled grid fills the window; every panel is a fixed cell of it, labelled in
    its corner like a title block, and only the contents of a cell ever change. Across the top runs the act
-   ruler: the guide's six acts in six equal columns, each with its headlines and every declaration as a cell, lit by the current lineage.
+   ruler: the guide's six acts in six equal columns, each with its headlines (as many rows as the fullest act needs) and every
+   declaration as a cell, lit by the current lineage.
    Visual grammar, held everywhere a declaration appears:
      glyph   = kind:  ⊢ theorem   ⊨ claim   ≔ def   ≡ abbrev   ⟨⟩ type   ↳ field
      hue     = act of docs/review.md
@@ -30,36 +31,30 @@
   --cell: 10px;
   --cell-gap: 3px;
 }
-/* Two skins, and inversion is a skin: an inverted element (a selection, a pressed control) takes the other theme's
+/* Two palettes, named once: a host restyles the atlas by overriding --light-* and --dark-* alone. */
+:root {
+  --light-paper: #ffffff; --light-ink: #0a0a0a; --light-ink-2: #3d3d3d; --light-ink-3: #6b6b6b; --light-rule: #d4d4d4; --light-wash: #f2f2f2; --light-thumb: #c2c2c2;
+  --light-a-matching: #1f5fd1; --light-a-normal: #0e8a8a; --light-a-tree: #2f8a2a; --light-a-cfr: #c27100; --light-a-lottery: #b8318f; --light-a-extensive: #d13b1f;
+  --dark-paper: #0b0b0b; --dark-ink: #f3f3f3; --dark-ink-2: #c9c9c9; --dark-ink-3: #8f8f8f; --dark-rule: #2e2e2e; --dark-wash: #1a1a1a; --dark-thumb: #3a3a3a;
+  --dark-a-matching: #79a6ff; --dark-a-normal: #4fd1cf; --dark-a-tree: #7fd46f; --dark-a-cfr: #ffb547; --dark-a-lottery: #f58ad4; --dark-a-extensive: #ff8a6b;
+}
+/* Two themes, and inversion is a theme: an inverted element (a selection, a pressed control) takes the other theme's
    palette, so everything inside it, code included, is drawn in the right colours with no per-element fixes. */
-:root { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
-  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
-  --a-other: var(--ink-2); }
-:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  --a-other: var(--ink-2); }
-:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
-  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
-  --a-other: var(--ink-2); }
-:root[data-theme="dark"] { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  --a-other: var(--ink-2); color-scheme: dark; }
-:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
-  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
-  --a-other: var(--ink-2); }
-:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  --a-other: var(--ink-2); }
+:root, :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: var(--light-paper); --ink: var(--light-ink); --ink-2: var(--light-ink-2); --ink-3: var(--light-ink-3); --rule: var(--light-rule); --wash: var(--light-wash); --thumb: var(--light-thumb);
+  --a-matching: var(--light-a-matching); --a-normal: var(--light-a-normal); --a-tree: var(--light-a-tree); --a-cfr: var(--light-a-cfr); --a-lottery: var(--light-a-lottery); --a-extensive: var(--light-a-extensive); --a-other: var(--ink-2); }
+:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: var(--dark-paper); --ink: var(--dark-ink); --ink-2: var(--dark-ink-2); --ink-3: var(--dark-ink-3); --rule: var(--dark-rule); --wash: var(--dark-wash); --thumb: var(--dark-thumb);
+  --a-matching: var(--dark-a-matching); --a-normal: var(--dark-a-normal); --a-tree: var(--dark-a-tree); --a-cfr: var(--dark-a-cfr); --a-lottery: var(--dark-a-lottery); --a-extensive: var(--dark-a-extensive); --a-other: var(--ink-2); }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"], :root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: var(--dark-paper); --ink: var(--dark-ink); --ink-2: var(--dark-ink-2); --ink-3: var(--dark-ink-3); --rule: var(--dark-rule); --wash: var(--dark-wash); --thumb: var(--dark-thumb);
+  --a-matching: var(--dark-a-matching); --a-normal: var(--dark-a-normal); --a-tree: var(--dark-a-tree); --a-cfr: var(--dark-a-cfr); --a-lottery: var(--dark-a-lottery); --a-extensive: var(--dark-a-extensive); --a-other: var(--ink-2); }
+:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: var(--light-paper); --ink: var(--light-ink); --ink-2: var(--light-ink-2); --ink-3: var(--light-ink-3); --rule: var(--light-rule); --wash: var(--light-wash); --thumb: var(--light-thumb);
+  --a-matching: var(--light-a-matching); --a-normal: var(--light-a-normal); --a-tree: var(--light-a-tree); --a-cfr: var(--light-a-cfr); --a-lottery: var(--light-a-lottery); --a-extensive: var(--light-a-extensive); --a-other: var(--ink-2); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  --a-other: var(--ink-2); color-scheme: dark; }
-  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
-  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
-  --a-other: var(--ink-2); }
-  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  --a-other: var(--ink-2); }
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+  :root:not([data-theme="light"]), :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: var(--dark-paper); --ink: var(--dark-ink); --ink-2: var(--dark-ink-2); --ink-3: var(--dark-ink-3); --rule: var(--dark-rule); --wash: var(--dark-wash); --thumb: var(--dark-thumb);
+  --a-matching: var(--dark-a-matching); --a-normal: var(--dark-a-normal); --a-tree: var(--dark-a-tree); --a-cfr: var(--dark-a-cfr); --a-lottery: var(--dark-a-lottery); --a-extensive: var(--dark-a-extensive); --a-other: var(--ink-2); }
+  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: var(--light-paper); --ink: var(--light-ink); --ink-2: var(--light-ink-2); --ink-3: var(--light-ink-3); --rule: var(--light-rule); --wash: var(--light-wash); --thumb: var(--light-thumb);
+  --a-matching: var(--light-a-matching); --a-normal: var(--light-a-normal); --a-tree: var(--light-a-tree); --a-cfr: var(--light-a-cfr); --a-lottery: var(--light-a-lottery); --a-extensive: var(--light-a-extensive); --a-other: var(--ink-2); }
 }
 .a-matching { --ac: var(--a-matching); } .a-normal { --ac: var(--a-normal); } .a-tree { --ac: var(--a-tree); }
 .a-cfr { --ac: var(--a-cfr); } .a-lottery { --ac: var(--a-lottery); } .a-extensive { --ac: var(--a-extensive); }
@@ -141,10 +136,10 @@ code { font-family: var(--font-code); }
 /* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
 .c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); padding: var(--s3); }
 .act {
-  padding: var(--s2) var(--s3) var(--s3); display: grid; grid-template-rows: 20px 48px auto; row-gap: var(--s2); min-width: 0;
+  padding: var(--s2) var(--s3) var(--s3); display: grid; grid-template-rows: 20px calc(var(--hl-rows, 2) * 24px) auto; row-gap: var(--s2); min-width: 0;
   border: 1px solid var(--ac, var(--ink-2)); border-top-width: 3px;
 }
-.hls { display: grid; grid-template-rows: 24px 24px; min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hls { display: grid; grid-template-rows: repeat(var(--hl-rows, 2), 24px); min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hl {
   display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) var(--cell); column-gap: var(--s1); align-items: center;
   height: 24px; min-width: 0; border: 0; background: transparent; padding: 0 var(--s1) 0 0; cursor: pointer; text-align: left;
@@ -753,19 +748,24 @@ html.easing *, html.easing *::before, html.easing *::after {
 
 <script>
 const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
-/* Hue follows the reading order in docs/review.md: six acts of its twelve chapters. */
+/* Hue follows docs/review.md: six acts over its chapters. An act's chapters need not be consecutive. */
 const AREAS = [
   { key: "matching", label: "Regret matching", chapters: [1, 2] },
-  { key: "normal", label: "Matrix games", chapters: [3, 4, 5] },
-  { key: "tree", label: "The tree", chapters: [6, 7] },
-  { key: "cfr", label: "Vanilla CFR", chapters: [8, 9] },
-  { key: "lottery", label: "Sampling", chapters: [10, 11] },
-  { key: "extensive", label: "MCCFR → Nash", chapters: [12] },
+  { key: "tree", label: "The tree", chapters: [3, 4] },
+  { key: "cfr", label: "Vanilla CFR", chapters: [5, 6] },
+  { key: "lottery", label: "MCCFR", chapters: [7, 8, 9, 10, 11] },
+  { key: "extensive", label: "Variants", chapters: [13, 14] },
+  { key: "normal", label: "Games", chapters: [12, 15, 16, 17] },
 ];
 const AREA_OF_CHAPTER = {};
 AREAS.forEach(a => a.chapters.forEach(c => AREA_OF_CHAPTER[c] = a.key));
 const area = d => AREA_OF_CHAPTER[d.chapter] || "other";
-const span = cs => cs.length > 1 ? `§${cs[0]}–${cs.at(-1)}` : `§${cs[0]}`;
+/* "§12, 15–17": each run of consecutive chapters as one range. */
+const span = cs => "§" + cs.reduce((runs, c) => {
+  const run = runs.at(-1);
+  if (run && c === run[1] + 1) run[1] = c; else runs.push([c, c]);
+  return runs;
+}, []).map(([a, b]) => a === b ? a : `${a}–${b}`).join(", ");
 const FILTERS = [
   { key: "theorem", label: "theorem", kinds: ["theorem"] },
   { key: "claim", label: "claim", kinds: ["claim"] },
@@ -918,6 +918,8 @@ function buildRuler() {
     state.data.decls.filter(d => d.file === f).forEach(d => order.push(d))));
   const placed = new Set(order.map(d => d.name));
   state.data.decls.filter(d => !placed.has(d.name)).forEach(d => order.push(d));
+  const rows = Math.max(2, ...AREAS.map(a => order.filter(d => d.headline && area(d) === a.key).length));
+  $("ruler").style.setProperty("--hl-rows", rows);
   $("ruler").replaceChildren(el("div", { class: "readout", id: "readout", "aria-live": "polite" }), ...AREAS.map(a => {
     const members = order.filter(d => area(d) === a.key);
     return el("div", { class: "act a-" + a.key, "data-act": a.key },
@@ -1295,7 +1297,7 @@ function buildSheet(level, width) {
     if (lead) hit(head, firstOf(lead), files.map(x => x.name), p.title);
     const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id }, head);
     if (!sub) b.append(summary(files, p.title));
-    // The folder's own file (Form.lean beside Form/) is its header at the files rung, and a node of its own below it.
+    // The folder's own file (Game.lean beside Game/) is its header at the files rung, and a node of its own below it.
     if (own.length) b.append(el("div", { class: "layer own" }, own.map(f =>
       node({ files: [f], chapter: chapter_of(f), tokens: [{ kind: "file", text: f.split("/").at(-1).replace(/\.lean$/, ""), ref: f }] }))));
     const edges = g.edges.map(([a, c]) => [within(a, id), within(c, id)]).filter(([a, c]) => a && c && a !== c);
@@ -1977,4 +1979,31 @@ fetch("data.json")
     $("sub").textContent = "The declaration index (data.json) did not load. Reload the page to try again.";
     console.error(err);
   });
+</script>
+<!-- The atlas as krukah.com embeds it: the site's cyanotype palette and IBM Plex, and the site's theme in place of its
+     own toggle. publish.sh appends this to index.html. -->
+<style>
+:root {
+  --font-text: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-code: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Whiteprint: blue lines on white paper. */
+  --light-paper: #f4f7fb; --light-ink: #0a2a50; --light-ink-2: #2f5a86; --light-ink-3: #4c7196; --light-rule: #c3d6ea; --light-wash: #e7eef6; --light-thumb: #9fbfdc;
+  --light-a-matching: #1f5fd1; --light-a-normal: #0b7a80; --light-a-tree: #1c6f47; --light-a-cfr: #96590c; --light-a-lottery: #93307f; --light-a-extensive: #b23c1c;
+  /* Cyanotype: white lines on blue stock. */
+  --dark-paper: #0a2a50; --dark-ink: #f2f8ff; --dark-ink-2: #b3d4ee; --dark-ink-3: #7ba7cc; --dark-rule: #265f95; --dark-wash: #0e3461; --dark-thumb: #3a76b0;
+  --dark-a-matching: #a9d4ff; --dark-a-normal: #8fe8dc; --dark-a-tree: #c9f5cf; --dark-a-cfr: #ffe0a0; --dark-a-lottery: #ffc2ea; --dark-a-extensive: #ffb39e;
+}
+.sheet { border-inline: 0; }
+.theme { display: none; }
+::selection { background: var(--ink); color: var(--paper); }
+</style>
+<script>
+/* krukah.com stamps data-theme="light" on its root, and nothing for dark. */
+(() => {
+  let host;
+  try { host = window.parent.document.documentElement; } catch { return; }
+  const follow = () => document.documentElement.setAttribute("data-theme", host.getAttribute("data-theme") === "light" ? "light" : "dark");
+  follow();
+  new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ["data-theme"] });
+})();
 </script>
