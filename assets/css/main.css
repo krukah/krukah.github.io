@@ -285,14 +285,14 @@ body:has(:is(.bleed, .stage)){container-type:inline-size}
 .prose > .bleed:last-child{height:100dvh; scroll-snap-align:end}
 html:has(.prose > .bleed:last-child){scroll-snap-type:y proximity}
 body:has(.prose > :is(.bleed, .stage):last-child) :is(.after, footer){display:none}
-/* A stage is four panels, two by two and ruled like a drafting sheet: rules beside examples, then the workbench
+/* A stage is four panels, two by two and ruled like a drafting sheet, split 2:1: rules beside examples, then the workbench
    beside its graph. Narrower, the panels stack in that order. */
 .prose > .stage{display:grid; grid-template-columns:minmax(0, 1fr); align-content:start; min-height:100dvh;
   padding:0; font-size:14px}
 .stage > .redex{margin:0; padding:1.5rem; align-content:start; border-top:1px solid var(--line)}
 .stage > .redex:first-child{border-top:0}
 @media(min-width:1100px){
-  .prose > .stage{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)}
+  .prose > .stage{grid-template-columns:minmax(0, 2fr) minmax(0, 1fr)}
   .stage > .redex:nth-child(2){border-top:0}
   .stage > .redex:nth-child(odd){border-right:1px solid var(--line)}
 }
