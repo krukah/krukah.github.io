@@ -559,7 +559,7 @@ html.easing *, html.easing *::before, html.easing *::after {
 @media (min-width: 1041px) {
   .sheet[data-layout="map"]    { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
   .sheet[data-layout="survey"] {
-    grid-template-rows: 64px minmax(0, auto) minmax(372px, 1fr);
+    grid-template-rows: 64px minmax(0, auto) minmax(648px, 1fr);
     grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre";
   }
   .sheet[data-layout="map"] .c-ruler, .sheet[data-layout="map"] .c-left, .sheet[data-layout="map"] .c-right,
@@ -572,25 +572,28 @@ html.easing *, html.easing *::before, html.easing *::after {
   }
   .sheet[data-layout="survey"] .readout { display: grid; }
   .sheet[data-layout="survey"] .decl-grid {
-    grid-template-columns: minmax(460px, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "ident neigh stmt";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "ident neigh" "stmt body";
   }
-  .sheet[data-layout="survey"] .p-body { display: none; }
   .sheet[data-layout="survey"] .decl-grid > .p-ident,
-  .sheet[data-layout="survey"] .decl-grid > .p-neigh { border-right: 1px solid var(--rule); border-top: 0; }
-  .sheet[data-layout="survey"] .decl-grid > .p-stmt { border-right: 0; border-top: 0; }
+  .sheet[data-layout="survey"] .decl-grid > .p-stmt  { border-right: 1px solid var(--rule); }
+  .sheet[data-layout="survey"] .decl-grid > .p-neigh,
+  .sheet[data-layout="survey"] .decl-grid > .p-body  { border-right: 0; }
+  .sheet[data-layout="survey"] .decl-grid > .p-ident,
+  .sheet[data-layout="survey"] .decl-grid > .p-neigh { border-top: 0; }
+  .sheet[data-layout="survey"] .decl-grid > .p-stmt,
+  .sheet[data-layout="survey"] .decl-grid > .p-body  { border-top: 1px solid var(--rule); }
 
   .sheet[data-layout="read"]  { grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre centre"; }
   .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="read"] .c-right { display: none; }
   .sheet[data-layout="read"] .c-centre { border-right: 0; }
 
   .sheet[data-layout="read"] .decl-grid {
-    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: 324px minmax(0, 1fr);
-    grid-template-areas: "ident body" "stmt body";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr);
+    grid-template-areas: "ident ident" "stmt body";
   }
   .sheet[data-layout="read"] .p-neigh { display: none; }
-  .sheet[data-layout="read"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
-  .sheet[data-layout="read"] .decl-grid > .p-body { border-top: 0; }
+  .sheet[data-layout="read"] .decl-grid > .p-ident { border-right: 0; }
 }
 
 /* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */

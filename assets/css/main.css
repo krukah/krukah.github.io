@@ -276,6 +276,11 @@ main{position:relative; overflow-x:clip}
 body:has(.bleed){container-type:inline-size}
 .prose .bleed{display:block; width:100cqw; margin-inline:calc(-1 * (max(0px, (100cqw - var(--wrap)) / 2) + 1.5rem)) 0;
   height:min(88vh, 960px); border:0; border-block:1px solid var(--line); margin-block:2.25rem}
+/* A bleed that ends the post is the post's last screen: exactly the viewport tall, flush to the bottom of the page,
+   with the page snapping to it, so the embed never scrolls inside the page. */
+.prose > .bleed:last-child{height:100dvh; margin-bottom:0; border-bottom:0; scroll-snap-align:end}
+html:has(.prose > .bleed:last-child){scroll-snap-type:y proximity}
+body:has(.prose > .bleed:last-child) :is(.after, footer){display:none}
 .prose figure{margin:2rem 0}
 .prose figure .plate{width:min(230px,60%); margin:0 auto}
 .prose figcaption{margin-top:.9rem; font-family:var(--mono); font-size:11.5px;
