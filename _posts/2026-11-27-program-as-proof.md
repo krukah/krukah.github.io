@@ -23,12 +23,8 @@ To be clear, I still haven't grasped all that I want to about computational proo
 </script>
 
 <section class="stage" aria-label="Redex workbench">
-  <div class="stage__col">
-    <div data-redex="rules"></div>
-    <div data-redex="workbench" data-example="beta"></div>
-  </div>
-  <div class="stage__col">
-    <div data-redex="examples"></div>
-    <div data-redex="graph"></div>
-  </div>
+  <div data-redex="rules"></div>
+  <div data-redex="examples"></div>
+  <div data-redex="workbench" data-example="beta"></div>
+  <div data-redex="graph"></div>
 </section>
