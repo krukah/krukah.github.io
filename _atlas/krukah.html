@@ -1,0 +1,45 @@
+<!-- The atlas as krukah.com embeds it: the site's cyanotype palette and IBM Plex, and the site's theme in place of its
+     own toggle. build.sh appends this to index.html. -->
+<style>
+:root {
+  --font-text: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-code: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Whiteprint: blue lines on white paper. */
+  --light-paper: #f4f7fb; --light-ink: #0a2a50; --light-ink-2: #2f5a86; --light-ink-3: #4c7196; --light-rule: #c3d6ea; --light-wash: #e7eef6; --light-thumb: #9fbfdc;
+  --light-a-matching: #1f5fd1; --light-a-normal: #0b7a80; --light-a-tree: #1c6f47; --light-a-cfr: #96590c; --light-a-lottery: #93307f; --light-a-extensive: #b23c1c;
+  /* Cyanotype: white lines on blue stock. */
+  --dark-paper: #0a2a50; --dark-ink: #f2f8ff; --dark-ink-2: #b3d4ee; --dark-ink-3: #7ba7cc; --dark-rule: #265f95; --dark-wash: #0e3461; --dark-thumb: #3a76b0;
+  --dark-a-matching: #a9d4ff; --dark-a-normal: #8fe8dc; --dark-a-tree: #c9f5cf; --dark-a-cfr: #ffe0a0; --dark-a-lottery: #ffc2ea; --dark-a-extensive: #ffb39e;
+}
+.sheet { border-inline: 0; }
+.theme { display: none; }
+::selection { background: var(--ink); color: var(--paper); }
+</style>
+<script>
+/* krukah.com stamps data-theme="light" on its root, and nothing for dark. */
+(() => {
+  let host;
+  try { host = window.parent.document.documentElement; } catch { return; }
+  const follow = () => document.documentElement.setAttribute("data-theme", host.getAttribute("data-theme") === "light" ? "light" : "dark");
+  follow();
+  new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+/* The site's frame is a window tall; any layout but the wide map asks for as much as its whole sheet needs. */
+(() => {
+  const frame = window.frameElement;
+  if (!frame) return;
+  const sheet = document.getElementById("sheet"), wide = matchMedia("(min-width: 1041px)");
+  const fit = () => {
+    if (sheet.dataset.layout === "map" && wide.matches) { frame.style.height = ""; return; }
+    const body = getComputedStyle(document.body);
+    sheet.style.minHeight = "0px";
+    const need = sheet.offsetHeight + parseFloat(body.paddingTop) + parseFloat(body.paddingBottom);
+    sheet.style.minHeight = "";
+    frame.style.height = `max(100dvh, ${Math.ceil(need)}px)`;
+  };
+  new MutationObserver(fit).observe(sheet, { attributes: true, attributeFilter: ["data-layout"], childList: true, subtree: true });
+  new ResizeObserver(fit).observe(sheet);
+  addEventListener("resize", fit);
+  fit();
+})();
+</script>
