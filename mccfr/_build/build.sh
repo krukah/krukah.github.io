@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build the mccfr atlas into assets/mccfr/{atlas.html,data.json}, from a checkout of krukah/mccfr.
-# Usage: _atlas/build.sh [path to mccfr, default ../mccfr]
+# Build the mccfr atlas into mccfr/{atlas.html,data.json}, from a checkout of krukah/mccfr.
+# Usage: mccfr/_build/build.sh [path to mccfr, default ../mccfr]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-site="$(dirname "$here")"
+site="$(cd "$here/../.." && pwd)"
 mccfr="$(cd "${1:-$site/../mccfr}" && pwd)"
-out="$site/assets/mccfr"
+out="$site/mccfr"
 mkdir -p "$out"
 raw="$(mktemp)"
 trap 'rm -f "$raw"' EXIT
