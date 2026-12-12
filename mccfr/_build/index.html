@@ -642,7 +642,7 @@ html.easing *, html.easing *::before, html.easing *::after {
 }
 </style>
 
-<div class="sheet" id="sheet" data-layout="map">
+<div class="sheet" id="sheet" data-layout="survey">
   <header class="c-title">
     <h1><span class="turn">⊢</span>Mccfr Proof Atlas</h1>
     <div class="sub ellipsis" id="sub">Loading declarations…</div>
@@ -753,11 +753,11 @@ const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structu
 /* Hue follows docs/review.md: six acts over the chapters of the generic proof. The concrete games and the statements
    (§16–17) belong to no act, so the survey leaves them out. */
 const AREAS = [
-  { key: "matching", label: "Regret matching", chapters: [1, 2] },
-  { key: "tree", label: "The tree", chapters: [3, 4] },
+  { key: "matching", label: "Regret Matching", chapters: [1, 2] },
+  { key: "tree", label: "Game Tree", chapters: [3, 4] },
   { key: "cfr", label: "Vanilla CFR", chapters: [5, 6] },
-  { key: "lottery", label: "MCCFR", chapters: [7, 8, 9, 10, 11] },
-  { key: "extensive", label: "Variants", chapters: [12, 13, 14] },
+  { key: "lottery", label: "Monte Carlo CFR", chapters: [7, 8, 9, 10, 11] },
+  { key: "extensive", label: "Nash Convergence", chapters: [12, 13, 14] },
   { key: "normal", label: "Computation", chapters: [15] },
 ];
 const AREA_OF_CHAPTER = {};
@@ -859,9 +859,9 @@ function appear(...els) {
 
 /* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
 const LAYOUTS = [
-  { key: "map", label: "Map", hint: "The atlas, full screen" },
-  { key: "read", label: "Read", hint: "Library, statement and proof" },
   { key: "survey", label: "Survey", hint: "The ruler as the way in" },
+  { key: "read", label: "Read", hint: "Library, statement and proof" },
+  { key: "map", label: "Map", hint: "The atlas, full screen" },
 ];
 function redraw() {
   if (!state.data) return;
@@ -886,7 +886,7 @@ const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.de
     id: "layout-" + l.key, "aria-pressed": "false", title: `${l.hint} (${i + 1})`, onclick: () => setLayout(l.key),
   }, l.label)));
   const saved = store.get("atlas.layout");
-  setLayout(LAYOUTS.some(l => l.key === saved) ? saved : "map");
+  setLayout(LAYOUTS.some(l => l.key === saved) ? saved : "survey");
   document.addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const l = LAYOUTS[Number(e.key) - 1];
