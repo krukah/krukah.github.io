@@ -750,14 +750,15 @@ html.easing *, html.easing *::before, html.easing *::after {
 
 <script>
 const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
-/* Hue follows docs/review.md: six acts over its chapters. An act's chapters need not be consecutive. */
+/* Hue follows docs/review.md: six acts over the chapters of the generic proof. The concrete games and the statements
+   (§16–17) belong to no act, so the survey leaves them out. */
 const AREAS = [
   { key: "matching", label: "Regret matching", chapters: [1, 2] },
   { key: "tree", label: "The tree", chapters: [3, 4] },
   { key: "cfr", label: "Vanilla CFR", chapters: [5, 6] },
   { key: "lottery", label: "MCCFR", chapters: [7, 8, 9, 10, 11] },
-  { key: "extensive", label: "Variants", chapters: [13, 14] },
-  { key: "normal", label: "Games", chapters: [12, 15, 16, 17] },
+  { key: "extensive", label: "Variants", chapters: [12, 13, 14] },
+  { key: "normal", label: "Computation", chapters: [15] },
 ];
 const AREA_OF_CHAPTER = {};
 AREAS.forEach(a => a.chapters.forEach(c => AREA_OF_CHAPTER[c] = a.key));
